@@ -1,5 +1,6 @@
 "use client";
 
+import { uploadClip } from "@/app/(server)/actions/clips/add-new";
 import { isUploadingAtom, selectedFileAtom } from "@/atoms/upload";
 import { Button } from "@/components/ui/button";
 import {
@@ -42,7 +43,7 @@ const clipUploadFormSchema = z.object({
 			`Only ${ACCEPTED_VIDEO_TYPES.map((type) => type.split("/")[1]).join(", ")} formats are supported.`,
 		),
 });
-type ClipUploadFormValues = z.infer<typeof clipUploadFormSchema>;
+export type ClipUploadFormValues = z.infer<typeof clipUploadFormSchema>;
 
 export function UploadForm() {
 	const [selectedFile, setSelectedFile] = useAtom(selectedFileAtom);
@@ -63,10 +64,17 @@ export function UploadForm() {
 	}, [selectedFile, form]);
 
 	const onSubmit = async (data: ClipUploadFormValues) => {
-		console.log(data);
 		setIsUploading(true);
-		alert("Uploading...");
-		setIsUploading(false);
+		uploadClip(data)
+			.then((clip) => {
+				console.log(clip);
+			})
+			.catch((error) => {
+				console.error(error);
+			})
+			.finally(() => {
+				setIsUploading(false);
+			});
 	};
 
 	const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
