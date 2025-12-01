@@ -28,66 +28,52 @@ import { Input } from "../ui/input";
 import { ClipHelpInfo } from "./help-info";
 
 const MAX_FILE_SIZE = 500 * 1024 * 1024; // 500MB
-const ACCEPTED_IMAGE_TYPES = [
-	"video/mp4",
-	"video/mov",
-	"video/avi",
-	// Debug for now
-	"image/jpg",
-	"image/png",
-	"image/svg+xml",
-];
+const ACCEPTED_IMAGE_TYPES = ["video/mp4", "video/mov", "video/avi"];
 
 const clipUploadFormSchema = z.object({
 	game: z.string().min(1, "Please select a game."),
 	title: z.string().min(1, "Please enter a title."),
-	files: z
-		.array(
-			z.custom<File>((file) => file instanceof File, {
-				message: "Invalid file",
-			}),
-		)
-		.min(1, "Please upload at least one image")
+	file: z
+		.custom<File>((file) => file instanceof File, {
+			message: "Invalid file",
+		})
+		.refine((file) => file.size <= MAX_FILE_SIZE, "Max file size is 500MB.")
 		.refine(
-			(files) => files.every((file) => file.size <= MAX_FILE_SIZE),
-			"Max file size is 500MB.",
-		)
-		.refine(
-			(files) =>
-				files.every((file) => ACCEPTED_IMAGE_TYPES.includes(file.type)),
-			"Only .jpg, .jpeg, .png and .svg formats are supported.",
+			(file) => ACCEPTED_IMAGE_TYPES.includes(file.type),
+			`Only ${ACCEPTED_IMAGE_TYPES.map((type) => type.split("/")[1]).join(", ")} formats are supported.`,
 		),
 });
 
 export type ClipUploadFormValues = z.infer<typeof clipUploadFormSchema>;
 
-interface UploadFormProps {
-	onFileSelect: (files: FileList | null) => void;
-	onCancel: () => void;
-	onSubmit: (data: ClipUploadFormValues) => void;
-	uploadedFiles: File[];
-}
-
 export function UploadForm({
-	onFileSelect,
+	onSelectedFileChange,
 	onCancel,
 	onSubmit,
-	uploadedFiles,
-}: UploadFormProps) {
+	selectedFile,
+}: {
+	selectedFile: File | null;
+	onSelectedFileChange: (file: File | null) => void;
+	onCancel: () => void;
+	onSubmit: (data: ClipUploadFormValues) => void;
+}) {
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	const form = useForm<ClipUploadFormValues>({
 		resolver: zodResolver(clipUploadFormSchema),
 		defaultValues: {
 			game: "1",
-			files: uploadedFiles,
+			title: "",
+			file: undefined,
 		},
 	});
 
-	// Sync external uploadedFiles state with form state
+	// Sync external selectedFile state with form state
 	useEffect(() => {
-		form.setValue("files", uploadedFiles, { shouldValidate: true });
-	}, [uploadedFiles, form]);
+		if (selectedFile) {
+			form.setValue("file", selectedFile, { shouldValidate: true });
+		}
+	}, [selectedFile, form]);
 
 	const handleBoxClick = () => {
 		fileInputRef.current?.click();
@@ -99,7 +85,13 @@ export function UploadForm({
 
 	const handleDrop = (e: React.DragEvent) => {
 		e.preventDefault();
-		onFileSelect(e.dataTransfer.files);
+		onSelectedFileChange(e.dataTransfer.files[0]);
+	};
+
+	const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+		if (!e.target.files?.[0]) return;
+		form.setValue("title", e.target.files?.[0]?.name.split(".")[0] || "");
+		onSelectedFileChange(e.target.files?.[0] || null);
 	};
 
 	return (
@@ -163,14 +155,14 @@ export function UploadForm({
 					/>
 					<FormField
 						control={form.control}
-						name="files"
+						name="file"
 						render={() => (
 							<FormItem className="flex h-full flex-col">
 								<FormControl className="h-full">
 									<div
 										className={cn(
 											"border-border flex cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed p-8 text-center",
-											form.formState.errors.files &&
+											form.formState.errors.file &&
 												"border-destructive",
 										)}
 										onClick={handleBoxClick}
@@ -200,14 +192,12 @@ export function UploadForm({
 											type="file"
 											id="fileUpload"
 											ref={fileInputRef}
+											multiple={false}
 											className="hidden"
 											accept={ACCEPTED_IMAGE_TYPES.join(
 												",",
 											)}
-											multiple
-											onChange={(e) =>
-												onFileSelect(e.target.files)
-											}
+											onChange={handleFileChange}
 										/>
 									</div>
 								</FormControl>
@@ -222,6 +212,7 @@ export function UploadForm({
 					</div>
 					<div className="flex gap-2">
 						<Button
+							disabled={!form.formState.isValid}
 							type="button"
 							variant="outline"
 							className="h-9 px-4 text-sm font-medium"
@@ -230,6 +221,7 @@ export function UploadForm({
 							Cancel
 						</Button>
 						<Button
+							disabled={!form.formState.isValid}
 							type="submit"
 							className="h-9 px-4 text-sm font-medium"
 						>

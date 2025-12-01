@@ -28,8 +28,8 @@ export function ClipHelpInfo() {
 					<div className="flex flex-col gap-1 p-2">
 						<p className="text-md font-medium">Need assistance?</p>
 						<p className="text-muted max-w-[200px] text-xs">
-							Upload clips by dragging and dropping files or using
-							the file browser. Supported formats:{" "}
+							Upload a clip by dragging and dropping a file or
+							using the file browser. Supported formats:{" "}
 							<b>MP4, MOV, AVI</b>. Maximum file size:{" "}
 							<b>500MB</b>.
 						</p>

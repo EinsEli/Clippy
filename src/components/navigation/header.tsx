@@ -12,7 +12,7 @@ export default function NavigationHeader() {
 	const isActive = (href: string) => pathname === href;
 
 	return (
-		<header className="bg-background/80 border-border absolute top-6 left-1/2 z-50 flex w-4xl -translate-x-1/2 items-center justify-between rounded-xl border p-3 backdrop-blur-sm">
+		<header className="bg-background/80 border-border absolute top-6 left-1/2 z-50 flex w-4xl max-w-[90vw] -translate-x-1/2 items-center justify-between rounded-xl border p-3 backdrop-blur-sm">
 			<div className="flex items-center gap-3">
 				<Link
 					className="bg-primary/5 border-primary/10 flex items-center rounded-md border p-2"
