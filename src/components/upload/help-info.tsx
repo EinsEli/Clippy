@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/tooltip";
 import { HelpCircle } from "lucide-react";
 
-export function ClipHelpInfo() {
+export function HelpInfo() {
 	return (
 		<TooltipProvider delayDuration={0}>
 			<Tooltip>

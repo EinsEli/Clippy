@@ -2,12 +2,11 @@
 
 import { Check, ChevronsUpDown, Gamepad2, Loader2 } from "lucide-react";
 import Image from "next/image";
-import * as React from "react";
 
 import {
-	steamgriddbSearchWithThumbnails,
+	searchGames,
 	type GameSearchResult,
-} from "@/app/(server)/actions/steamgriddb/search-with-thumbnails";
+} from "@/app/(server)/actions/steamgriddb/search";
 import { Button } from "@/components/ui/button";
 import {
 	Command,
@@ -23,34 +22,23 @@ import {
 	PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { useEffect } from "react";
-
-export type { GameSearchResult };
-
-export const EMPTY_GAME: GameSearchResult = {
-	id: 0,
-	name: "",
-	thumbnailUrl: null,
-};
-
-interface GameSearchProps {
-	value: GameSearchResult;
-	onChange: (game: GameSearchResult) => void;
-	placeholder?: string;
-}
+import { useEffect, useRef, useState } from "react";
 
 export function GameSearch({
 	value,
 	onChange,
 	placeholder = "Search for a game...",
-}: GameSearchProps) {
-	const [open, setOpen] = React.useState(false);
-	const [search, setSearch] = React.useState("");
-	const [results, setResults] = React.useState<GameSearchResult[]>([]);
-	const [isLoading, setIsLoading] = React.useState(false);
-	const debounceTimerRef = React.useRef<NodeJS.Timeout | null>(null);
-
-	const hasValue = value.id > 0;
+}: {
+	value: GameSearchResult | undefined;
+	onChange: (game: GameSearchResult | undefined) => void;
+	placeholder?: string;
+}) {
+	const [open, setOpen] = useState(false);
+	const [search, setSearch] = useState("");
+	const [results, setResults] = useState<GameSearchResult[]>([]);
+	const [isLoading, setIsLoading] = useState(false);
+	const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const hasValue = value?.id !== undefined;
 
 	// Debounced search
 	useEffect(() => {
@@ -68,7 +56,7 @@ export function GameSearch({
 
 		debounceTimerRef.current = setTimeout(async () => {
 			try {
-				const games = await steamgriddbSearchWithThumbnails(search);
+				const games = await searchGames(search);
 				setResults(games);
 			} catch (error) {
 				console.error("Error searching games:", error);
@@ -85,7 +73,7 @@ export function GameSearch({
 	}, [search]);
 
 	const handleSelect = (game: GameSearchResult) => {
-		onChange(game.id === value.id ? EMPTY_GAME : game);
+		onChange(game.id === value?.id ? undefined : game);
 		setOpen(false);
 	};
 
@@ -175,7 +163,7 @@ export function GameSearch({
 										<Check
 											className={cn(
 												"ml-auto size-4",
-												value.id === game.id
+												value?.id === game.id
 													? "opacity-100"
 													: "opacity-0",
 											)}

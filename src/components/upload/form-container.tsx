@@ -1,5 +1,6 @@
 "use client";
 
+import { selectedFileAtom } from "@/atoms/upload";
 import {
 	Card,
 	CardContent,
@@ -7,31 +8,12 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
-import { useState } from "react";
-import type { ClipUploadFormValues } from "./upload-form";
+import { useAtom } from "jotai";
 import { UploadForm } from "./upload-form";
 import { UploadedFileInfo } from "./uploaded-file-info";
 
 export default function ClipFormContainer() {
-	const [selectedFile, setSelectedFile] = useState<File | null>(null);
-	const [isUploading, setIsUploading] = useState(false);
-
-	const handleFileSelect = (file: File | null) => {
-		if (!file) return;
-
-		setSelectedFile(file);
-	};
-
-	const onSubmit = async (data: ClipUploadFormValues) => {
-		console.log(data);
-		setIsUploading(true);
-		alert("Uploading...");
-		setIsUploading(false);
-	};
-
-	const handleCancel = () => {
-		setSelectedFile(null);
-	};
+	const [selectedFile] = useAtom(selectedFileAtom);
 
 	return (
 		<div className="flex h-full w-full flex-col gap-6 md:flex-row">
@@ -45,13 +27,7 @@ export default function ClipFormContainer() {
 					</CardDescription>
 				</CardHeader>
 				<CardContent className="flex h-full flex-col p-0">
-					<UploadForm
-						selectedFile={selectedFile}
-						onSelectedFileChange={handleFileSelect}
-						onCancel={handleCancel}
-						onSubmit={onSubmit}
-						isUploading={isUploading}
-					/>
+					<UploadForm />
 				</CardContent>
 			</Card>
 

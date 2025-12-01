@@ -1,5 +1,6 @@
 "use server";
 
+import { Game } from "@prisma/client";
 import SGDB from "steamgriddb";
 
 const sgdb = new SGDB({
@@ -7,23 +8,20 @@ const sgdb = new SGDB({
 	baseURL: "https://www.steamgriddb.com/api/v2",
 });
 
-export interface GameSearchResult {
-	id: number;
-	name: string;
-	thumbnailUrl: string | null;
-}
+export type GameSearchResult = Omit<Game, "clips" | "createdAt" | "updatedAt">;
 
-export async function steamgriddbSearchWithThumbnails(
-	query: string,
-): Promise<GameSearchResult[]> {
+export async function searchGames(query: string): Promise<GameSearchResult[]> {
+	// If no query, return empty array
 	if (!query.trim()) {
 		return [];
 	}
 
+	// Search for games
 	const games = await sgdb.searchGame(query);
 
+	// Get thumbnails for each game
 	const results = await Promise.all(
-		games.slice(0, 10).map(async (game) => {
+		games.map(async (game) => {
 			try {
 				const grids = await sgdb.getGrids({
 					id: game.id,

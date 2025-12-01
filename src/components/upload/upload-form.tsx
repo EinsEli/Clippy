@@ -1,5 +1,6 @@
 "use client";
 
+import { isUploadingAtom, selectedFileAtom } from "@/atoms/upload";
 import { Button } from "@/components/ui/button";
 import {
 	Form,
@@ -11,19 +12,21 @@ import {
 } from "@/components/ui/form";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useAtom } from "jotai";
 import { Loader2 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { LuUpload } from "react-icons/lu";
 import { z } from "zod";
 import { Input } from "../ui/input";
-import { EMPTY_GAME, GameSearch } from "./game-search";
-import { ClipHelpInfo } from "./help-info";
+import { GameSearch } from "./game-search";
+import { HelpInfo } from "./help-info";
 
 const MAX_FILE_SIZE = 500 * 1024 * 1024; // 500MB
 const ACCEPTED_VIDEO_TYPES = ["video/mp4", "video/mov", "video/avi"];
 
 const clipUploadFormSchema = z.object({
+	title: z.string().min(1, "Please enter a title."),
 	game: z
 		.object({
 			id: z.number(),
@@ -31,7 +34,6 @@ const clipUploadFormSchema = z.object({
 			thumbnailUrl: z.string().nullable(),
 		})
 		.refine((game) => game.id > 0, "Please select a game."),
-	title: z.string().min(1, "Please enter a title."),
 	file: z
 		.custom<File>((file) => file instanceof File, {
 			message: "Invalid file",
@@ -45,59 +47,47 @@ const clipUploadFormSchema = z.object({
 
 export type ClipUploadFormValues = z.infer<typeof clipUploadFormSchema>;
 
-export function UploadForm({
-	onSelectedFileChange,
-	onCancel,
-	onSubmit,
-	selectedFile,
-	isUploading = false,
-}: {
-	selectedFile: File | null;
-	onSelectedFileChange: (file: File | null) => void;
-	onCancel: () => void;
-	onSubmit: (data: ClipUploadFormValues) => void;
-	isUploading?: boolean;
-}) {
+export function UploadForm() {
+	const [selectedFile, setSelectedFile] = useAtom(selectedFileAtom);
+	const [isUploading, setIsUploading] = useAtom(isUploadingAtom);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const form = useForm<ClipUploadFormValues>({
 		resolver: zodResolver(clipUploadFormSchema),
 		defaultValues: {
-			game: EMPTY_GAME,
 			title: "",
-			file: undefined,
 		},
 	});
 
-	// Sync external selectedFile state with form state
+	// Sync atom state with form state
 	useEffect(() => {
 		if (selectedFile) {
 			form.setValue("file", selectedFile, { shouldValidate: true });
 		}
 	}, [selectedFile, form]);
 
-	const handleBoxClick = () => {
-		fileInputRef.current?.click();
-	};
-
-	const handleDragOver = (e: React.DragEvent) => {
-		e.preventDefault();
-	};
-
 	const handleDrop = (e: React.DragEvent) => {
 		e.preventDefault();
-		onSelectedFileChange(e.dataTransfer.files[0]);
+		setSelectedFile(e.dataTransfer.files[0]);
 	};
 
 	const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-		if (!e.target.files?.[0]) return;
-		form.setValue("title", e.target.files?.[0]?.name.split(".")[0] || "");
-		onSelectedFileChange(e.target.files?.[0] || null);
+		const file = e.target.files?.[0];
+		if (!file) return;
+		form.setValue("title", file.name.split(".")[0]);
+		setSelectedFile(file);
 		e.target.value = "";
 	};
 
 	const handleCancel = () => {
 		form.reset();
-		onCancel();
+		setSelectedFile(undefined);
+	};
+
+	const onSubmit = async (data: ClipUploadFormValues) => {
+		console.log(data);
+		setIsUploading(true);
+		alert("Uploading...");
+		setIsUploading(false);
 	};
 
 	return (
@@ -107,6 +97,7 @@ export function UploadForm({
 				className="flex h-full flex-col"
 			>
 				<div className="flex h-full flex-col gap-4 px-6 pb-4">
+					{/* Title */}
 					<FormField
 						control={form.control}
 						name="title"
@@ -123,6 +114,7 @@ export function UploadForm({
 							</FormItem>
 						)}
 					/>
+					{/* Game Search */}
 					<FormField
 						control={form.control}
 						name="game"
@@ -131,7 +123,7 @@ export function UploadForm({
 								<FormLabel>Game</FormLabel>
 								<FormControl>
 									<GameSearch
-										value={field.value ?? EMPTY_GAME}
+										value={field.value}
 										onChange={field.onChange}
 										placeholder="Search for a game..."
 									/>
@@ -140,6 +132,7 @@ export function UploadForm({
 							</FormItem>
 						)}
 					/>
+					{/* File Input */}
 					<FormField
 						control={form.control}
 						name="file"
@@ -152,8 +145,10 @@ export function UploadForm({
 											form.formState.errors.file &&
 												"border-destructive",
 										)}
-										onClick={handleBoxClick}
-										onDragOver={handleDragOver}
+										onClick={() =>
+											fileInputRef.current?.click()
+										}
+										onDragOver={(e) => e.preventDefault()}
 										onDrop={handleDrop}
 									>
 										<div className="bg-muted mb-2 rounded-full p-3">
@@ -195,7 +190,7 @@ export function UploadForm({
 				</div>
 				<div className="border-border bg-muted flex items-center justify-between rounded-b-lg border-t px-6 py-3">
 					<div className="flex-1">
-						<ClipHelpInfo />
+						<HelpInfo />
 					</div>
 					<div className="flex gap-2">
 						<Button
