@@ -9,29 +9,27 @@ import {
 	FormLabel,
 	FormMessage,
 } from "@/components/ui/form";
-import {
-	Select,
-	SelectContent,
-	SelectGroup,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
-import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { LuUpload } from "react-icons/lu";
 import { z } from "zod";
 import { Input } from "../ui/input";
+import { EMPTY_GAME, GameSearch } from "./game-search";
 import { ClipHelpInfo } from "./help-info";
 
 const MAX_FILE_SIZE = 500 * 1024 * 1024; // 500MB
-const ACCEPTED_IMAGE_TYPES = ["video/mp4", "video/mov", "video/avi"];
+const ACCEPTED_VIDEO_TYPES = ["video/mp4", "video/mov", "video/avi"];
+
+const gameSchema = z.object({
+	id: z.number(),
+	name: z.string(),
+	thumbnailUrl: z.string().nullable(),
+});
 
 const clipUploadFormSchema = z.object({
-	game: z.string().min(1, "Please select a game."),
+	game: gameSchema.refine((game) => game.id > 0, "Please select a game."),
 	title: z.string().min(1, "Please enter a title."),
 	file: z
 		.custom<File>((file) => file instanceof File, {
@@ -39,8 +37,8 @@ const clipUploadFormSchema = z.object({
 		})
 		.refine((file) => file.size <= MAX_FILE_SIZE, "Max file size is 500MB.")
 		.refine(
-			(file) => ACCEPTED_IMAGE_TYPES.includes(file.type),
-			`Only ${ACCEPTED_IMAGE_TYPES.map((type) => type.split("/")[1]).join(", ")} formats are supported.`,
+			(file) => ACCEPTED_VIDEO_TYPES.includes(file.type),
+			`Only ${ACCEPTED_VIDEO_TYPES.map((type) => type.split("/")[1]).join(", ")} formats are supported.`,
 		),
 });
 
@@ -62,7 +60,7 @@ export function UploadForm({
 	const form = useForm<ClipUploadFormValues>({
 		resolver: zodResolver(clipUploadFormSchema),
 		defaultValues: {
-			game: "",
+			game: EMPTY_GAME,
 			title: "",
 			file: undefined,
 		},
@@ -96,11 +94,7 @@ export function UploadForm({
 	};
 
 	const handleCancel = () => {
-		form.reset({
-			game: "",
-			title: "",
-			file: undefined,
-		});
+		form.reset();
 		onCancel();
 	};
 
@@ -133,32 +127,13 @@ export function UploadForm({
 						render={({ field }) => (
 							<FormItem>
 								<FormLabel>Game</FormLabel>
-								<Select
-									{...field}
-									onValueChange={field.onChange}
-								>
-									<FormControl>
-										<SelectTrigger className="w-full ps-2">
-											<SelectValue placeholder="Select game" />
-										</SelectTrigger>
-									</FormControl>
-									<SelectContent>
-										<SelectGroup>
-											<SelectItem value="1">
-												<Image
-													className="size-5 rounded"
-													src="https://link.einseli.me/logo-pride"
-													alt="R.E.P.O."
-													width={20}
-													height={20}
-												/>
-												<span className="truncate">
-													R.E.P.O.
-												</span>
-											</SelectItem>
-										</SelectGroup>
-									</SelectContent>
-								</Select>
+								<FormControl>
+									<GameSearch
+										value={field.value ?? EMPTY_GAME}
+										onChange={field.onChange}
+										placeholder="Search for a game..."
+									/>
+								</FormControl>
 								<FormMessage />
 							</FormItem>
 						)}
@@ -204,7 +179,7 @@ export function UploadForm({
 											ref={fileInputRef}
 											multiple={false}
 											className="hidden"
-											accept={ACCEPTED_IMAGE_TYPES.join(
+											accept={ACCEPTED_VIDEO_TYPES.join(
 												",",
 											)}
 											onChange={handleFileChange}
