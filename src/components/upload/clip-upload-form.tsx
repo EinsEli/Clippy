@@ -63,12 +63,7 @@ export default function ClipUploadForm() {
 				</CardContent>
 			</Card>
 
-			{selectedFile && (
-				<UploadedFileInfo
-					file={selectedFile}
-					fileProgress={fileProgress}
-				/>
-			)}
+			{selectedFile && <UploadedFileInfo file={selectedFile} />}
 		</div>
 	);
 }

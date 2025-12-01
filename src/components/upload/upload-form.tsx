@@ -62,7 +62,7 @@ export function UploadForm({
 	const form = useForm<ClipUploadFormValues>({
 		resolver: zodResolver(clipUploadFormSchema),
 		defaultValues: {
-			game: "1",
+			game: "",
 			title: "",
 			file: undefined,
 		},
@@ -212,7 +212,7 @@ export function UploadForm({
 					</div>
 					<div className="flex gap-2">
 						<Button
-							disabled={!form.formState.isValid}
+							disabled={!selectedFile}
 							type="button"
 							variant="outline"
 							className="h-9 px-4 text-sm font-medium"
