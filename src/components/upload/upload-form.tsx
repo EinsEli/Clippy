@@ -95,6 +95,15 @@ export function UploadForm({
 		e.target.value = "";
 	};
 
+	const handleCancel = () => {
+		form.reset({
+			game: "",
+			title: "",
+			file: undefined,
+		});
+		onCancel();
+	};
+
 	return (
 		<Form {...form}>
 			<form
@@ -125,8 +134,8 @@ export function UploadForm({
 							<FormItem>
 								<FormLabel>Game</FormLabel>
 								<Select
+									{...field}
 									onValueChange={field.onChange}
-									defaultValue={field.value}
 								>
 									<FormControl>
 										<SelectTrigger className="w-full ps-2">
@@ -217,7 +226,7 @@ export function UploadForm({
 							type="button"
 							variant="outline"
 							className="h-9 px-4 text-sm font-medium"
-							onClick={onCancel}
+							onClick={handleCancel}
 						>
 							Cancel
 						</Button>
