@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/form";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader2 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { LuUpload } from "react-icons/lu";
@@ -49,11 +50,13 @@ export function UploadForm({
 	onCancel,
 	onSubmit,
 	selectedFile,
+	isUploading = false,
 }: {
 	selectedFile: File | null;
 	onSelectedFileChange: (file: File | null) => void;
 	onCancel: () => void;
 	onSubmit: (data: ClipUploadFormValues) => void;
+	isUploading?: boolean;
 }) {
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -197,7 +200,7 @@ export function UploadForm({
 					</div>
 					<div className="flex gap-2">
 						<Button
-							disabled={!selectedFile}
+							disabled={!selectedFile || isUploading}
 							type="button"
 							variant="outline"
 							className="h-9 px-4 text-sm font-medium"
@@ -206,11 +209,18 @@ export function UploadForm({
 							Cancel
 						</Button>
 						<Button
-							disabled={!form.formState.isValid}
+							disabled={!form.formState.isValid || isUploading}
 							type="submit"
 							className="h-9 px-4 text-sm font-medium"
 						>
-							Continue
+							{isUploading ? (
+								<>
+									<Loader2 className="mr-2 size-4 animate-spin" />
+									Uploading...
+								</>
+							) : (
+								"Upload"
+							)}
 						</Button>
 					</div>
 				</div>

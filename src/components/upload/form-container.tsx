@@ -1,5 +1,6 @@
 "use client";
 
+import { uploadToGoogleDrive } from "@/app/(server)/actions/google-drive/upload";
 import {
 	Card,
 	CardContent,
@@ -12,38 +13,42 @@ import type { ClipUploadFormValues } from "./upload-form";
 import { UploadForm } from "./upload-form";
 import { UploadedFileInfo } from "./uploaded-file-info";
 
-export default function ClipUploadForm() {
+export default function ClipFormContainer() {
 	const [selectedFile, setSelectedFile] = useState<File | null>(null);
-	const [fileProgress, setFileProgress] = useState<number>(0);
+	const [isUploading, setIsUploading] = useState(false);
 
 	const handleFileSelect = (file: File | null) => {
 		if (!file) return;
 
 		setSelectedFile(file);
-
-		// Simulate upload progress for each file
-		let progress = 0;
-		const interval = setInterval(() => {
-			progress += Math.random() * 10;
-			if (progress >= 100) {
-				progress = 100;
-				clearInterval(interval);
-			}
-			setFileProgress(Math.min(progress, 100));
-		}, 100);
 	};
 
-	const onSubmit = (data: ClipUploadFormValues) => {
-		console.log("Form submitted:", data);
+	const onSubmit = async (data: ClipUploadFormValues) => {
+		setIsUploading(true);
+
+		try {
+			const result = await uploadToGoogleDrive(data);
+
+			if (result.success) {
+				console.log("Upload successful!");
+				console.log("Direct Link:", result.directLink);
+				console.log("View Link:", result.webViewLink);
+			} else {
+				console.error("Upload failed:", result.error);
+			}
+		} catch (error) {
+			console.error("Upload error:", error);
+		} finally {
+			setIsUploading(false);
+		}
 	};
 
 	const handleCancel = () => {
 		setSelectedFile(null);
-		setFileProgress(0);
 	};
 
 	return (
-		<div className="flex h-full w-full md:flex-row flex-col gap-6">
+		<div className="flex h-full w-full flex-col gap-6 md:flex-row">
 			<Card className="bg-background flex h-full w-full flex-col rounded-lg p-0 pt-6">
 				<CardHeader>
 					<CardTitle className="text-lg font-medium">
@@ -59,6 +64,7 @@ export default function ClipUploadForm() {
 						onSelectedFileChange={handleFileSelect}
 						onCancel={handleCancel}
 						onSubmit={onSubmit}
+						isUploading={isUploading}
 					/>
 				</CardContent>
 			</Card>
