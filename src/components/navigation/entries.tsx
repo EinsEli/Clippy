@@ -1,10 +1,14 @@
 export const navigationEntries = [
 	{
 		label: "About",
-		href: "/about",
+		href: "/dashboard/about",
 	},
 	{
 		label: "Upload",
-		href: "/upload",
+		href: "/dashboard/upload",
+	},
+	{
+		label: "Your Clips",
+		href: "/dashboard/clips",
 	},
 ];

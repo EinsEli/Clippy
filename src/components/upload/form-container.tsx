@@ -1,6 +1,5 @@
 "use client";
 
-import { uploadToGoogleDrive } from "@/app/(server)/actions/google-drive/upload";
 import {
 	Card,
 	CardContent,
@@ -24,23 +23,10 @@ export default function ClipFormContainer() {
 	};
 
 	const onSubmit = async (data: ClipUploadFormValues) => {
+		console.log(data);
 		setIsUploading(true);
-
-		try {
-			const result = await uploadToGoogleDrive(data);
-
-			if (result.success) {
-				console.log("Upload successful!");
-				console.log("Direct Link:", result.directLink);
-				console.log("View Link:", result.webViewLink);
-			} else {
-				console.error("Upload failed:", result.error);
-			}
-		} catch (error) {
-			console.error("Upload error:", error);
-		} finally {
-			setIsUploading(false);
-		}
+		alert("Uploading...");
+		setIsUploading(false);
 	};
 
 	const handleCancel = () => {

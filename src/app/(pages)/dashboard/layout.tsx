@@ -1,6 +1,18 @@
+import { auth } from "@/auth";
 import NavigationHeader from "@/components/navigation/header";
+import { redirect } from "next/navigation";
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({
+	children,
+}: {
+	children: React.ReactNode;
+}) {
+	const session = await auth();
+
+	if (!session) {
+		return redirect("/");
+	}
+
 	return (
 		<div className="bg-grid h-max min-h-screen">
 			<div className="bg-glow pointer-events-none absolute inset-0 z-0" />

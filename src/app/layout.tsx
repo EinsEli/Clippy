@@ -1,6 +1,8 @@
+import { auth } from "@/auth";
 import { ThemeProvider } from "@/components/ui/theme-provider";
 import { Provider as JotaiProvider } from "jotai";
 import type { Metadata } from "next";
+import { SessionProvider } from "next-auth/react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -20,11 +22,13 @@ export const metadata: Metadata = {
 		"A tool for uploading game clips to a Cloud backend for sharing in Discord",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
 	children,
 }: {
 	children: React.ReactNode;
 }) {
+	const session = await auth();
+
 	return (
 		<>
 			<html lang="en" suppressHydrationWarning>
@@ -32,14 +36,16 @@ export default function RootLayout({
 				<body
 					className={`${geistSans.variable} ${geistMono.variable} antialiased`}
 				>
-					<ThemeProvider
-						attribute="class"
-						defaultTheme="system"
-						enableSystem
-						disableTransitionOnChange
-					>
-						<JotaiProvider>{children}</JotaiProvider>
-					</ThemeProvider>
+					<SessionProvider session={session}>
+						<ThemeProvider
+							attribute="class"
+							defaultTheme="system"
+							enableSystem
+							disableTransitionOnChange
+						>
+							<JotaiProvider>{children}</JotaiProvider>
+						</ThemeProvider>
+					</SessionProvider>
 				</body>
 			</html>
 		</>

@@ -23,14 +23,14 @@ import { ClipHelpInfo } from "./help-info";
 const MAX_FILE_SIZE = 500 * 1024 * 1024; // 500MB
 const ACCEPTED_VIDEO_TYPES = ["video/mp4", "video/mov", "video/avi"];
 
-const gameSchema = z.object({
-	id: z.number(),
-	name: z.string(),
-	thumbnailUrl: z.string().nullable(),
-});
-
 const clipUploadFormSchema = z.object({
-	game: gameSchema.refine((game) => game.id > 0, "Please select a game."),
+	game: z
+		.object({
+			id: z.number(),
+			name: z.string(),
+			thumbnailUrl: z.string().nullable(),
+		})
+		.refine((game) => game.id > 0, "Please select a game."),
 	title: z.string().min(1, "Please enter a title."),
 	file: z
 		.custom<File>((file) => file instanceof File, {
@@ -59,7 +59,6 @@ export function UploadForm({
 	isUploading?: boolean;
 }) {
 	const fileInputRef = useRef<HTMLInputElement>(null);
-
 	const form = useForm<ClipUploadFormValues>({
 		resolver: zodResolver(clipUploadFormSchema),
 		defaultValues: {
