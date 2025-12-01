@@ -92,6 +92,7 @@ export function UploadForm({
 		if (!e.target.files?.[0]) return;
 		form.setValue("title", e.target.files?.[0]?.name.split(".")[0] || "");
 		onSelectedFileChange(e.target.files?.[0] || null);
+		e.target.value = "";
 	};
 
 	return (
