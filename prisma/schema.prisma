@@ -13,10 +13,7 @@ datasource db {
 
 model Game {
   id        Int      @id @default(autoincrement())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
 
-  // Metadata from IGDB
   name    String
   thumbnailUrl String?
 

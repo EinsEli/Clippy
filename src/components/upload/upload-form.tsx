@@ -11,6 +11,7 @@ import {
 	FormMessage,
 } from "@/components/ui/form";
 import { cn } from "@/lib/utils";
+import { GameWithoutClips } from "@/types/games";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAtom } from "jotai";
 import { Loader2 } from "lucide-react";
@@ -22,30 +23,26 @@ import { Input } from "../ui/input";
 import { GameSearch } from "./game-search";
 import { HelpInfo } from "./help-info";
 
-const MAX_FILE_SIZE = 500 * 1024 * 1024; // 500MB
+const MAX_FILE_SIZE_MB = 512;
 const ACCEPTED_VIDEO_TYPES = ["video/mp4", "video/mov", "video/avi"];
 
 const clipUploadFormSchema = z.object({
 	title: z.string().min(1, "Please enter a title."),
-	game: z
-		.object({
-			id: z.number(),
-			name: z.string(),
-			thumbnailUrl: z.string().nullable(),
-		})
-		.refine((game) => game.id > 0, "Please select a game."),
+	game: z.custom<GameWithoutClips>((val) => !!val, "Please select a game."),
 	file: z
 		.custom<File>((file) => file instanceof File, {
 			message: "Invalid file",
 		})
-		.refine((file) => file.size <= MAX_FILE_SIZE, "Max file size is 500MB.")
+		.refine(
+			(file) => file.size <= MAX_FILE_SIZE_MB * 1024 * 1024,
+			`Max file size is ${MAX_FILE_SIZE_MB}MB`,
+		)
 		.refine(
 			(file) => ACCEPTED_VIDEO_TYPES.includes(file.type),
 			`Only ${ACCEPTED_VIDEO_TYPES.map((type) => type.split("/")[1]).join(", ")} formats are supported.`,
 		),
 });
-
-export type ClipUploadFormValues = z.infer<typeof clipUploadFormSchema>;
+type ClipUploadFormValues = z.infer<typeof clipUploadFormSchema>;
 
 export function UploadForm() {
 	const [selectedFile, setSelectedFile] = useAtom(selectedFileAtom);
@@ -65,9 +62,11 @@ export function UploadForm() {
 		}
 	}, [selectedFile, form]);
 
-	const handleDrop = (e: React.DragEvent) => {
-		e.preventDefault();
-		setSelectedFile(e.dataTransfer.files[0]);
+	const onSubmit = async (data: ClipUploadFormValues) => {
+		console.log(data);
+		setIsUploading(true);
+		alert("Uploading...");
+		setIsUploading(false);
 	};
 
 	const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -83,11 +82,9 @@ export function UploadForm() {
 		setSelectedFile(undefined);
 	};
 
-	const onSubmit = async (data: ClipUploadFormValues) => {
-		console.log(data);
-		setIsUploading(true);
-		alert("Uploading...");
-		setIsUploading(false);
+	const handleDrop = (e: React.DragEvent) => {
+		e.preventDefault();
+		setSelectedFile(e.dataTransfer.files[0]);
 	};
 
 	return (
@@ -124,7 +121,10 @@ export function UploadForm() {
 								<FormControl>
 									<GameSearch
 										value={field.value}
-										onChange={field.onChange}
+										onChange={(game) => {
+											field.onChange(game);
+											form.trigger("game");
+										}}
 										placeholder="Search for a game..."
 									/>
 								</FormControl>
@@ -168,7 +168,7 @@ export function UploadForm() {
 											>
 												click to browse
 											</label>{" "}
-											(500MB max per file)
+											({MAX_FILE_SIZE_MB}MB max per file)
 										</p>
 										<input
 											type="file"

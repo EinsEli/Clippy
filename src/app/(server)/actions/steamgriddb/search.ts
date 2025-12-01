@@ -1,6 +1,6 @@
 "use server";
 
-import { Game } from "@prisma/client";
+import { GameWithoutClips } from "@/types/games";
 import SGDB from "steamgriddb";
 
 const sgdb = new SGDB({
@@ -8,9 +8,7 @@ const sgdb = new SGDB({
 	baseURL: "https://www.steamgriddb.com/api/v2",
 });
 
-export type GameSearchResult = Omit<Game, "clips" | "createdAt" | "updatedAt">;
-
-export async function searchGames(query: string): Promise<GameSearchResult[]> {
+export async function searchGames(query: string): Promise<GameWithoutClips[]> {
 	// If no query, return empty array
 	if (!query.trim()) {
 		return [];
