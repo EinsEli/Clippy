@@ -27,6 +27,13 @@ const authOptions: NextAuthConfig = {
 			allowDangerousEmailAccountLinking: true,
 			clientId: process.env.GOOGLE_CLIENT_ID,
 			clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+			authorization: {
+				params: {
+					scope: "openid email profile https://www.googleapis.com/auth/drive.file",
+					access_type: "offline",
+					prompt: "consent",
+				},
+			},
 		}),
 		Discord({
 			clientId: process.env.DISCORD_CLIENT_ID,
