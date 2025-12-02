@@ -39,8 +39,8 @@ export async function uploadClip(data: ClipUploadFormValues): Promise<Clip> {
 				title: data.title,
 				gameId: game.id,
 				userId: session.user.id,
-				url: "placeholder",
-				rawUrl: "placeholder",
+				url: "https://link.einseli.me/logo",
+				rawUrl: "https://link.einseli.me/logo",
 			},
 		})
 		.catch((error) => {
