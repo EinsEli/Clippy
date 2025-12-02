@@ -3,6 +3,7 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 import argon2 from "argon2";
 import NextAuth, { CredentialsSignin, NextAuthConfig } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import Discord from "next-auth/providers/discord";
 import Google from "next-auth/providers/google";
 
 export class InvalidCredentialsError extends CredentialsSignin {
@@ -26,6 +27,10 @@ const authOptions: NextAuthConfig = {
 			allowDangerousEmailAccountLinking: true,
 			clientId: process.env.GOOGLE_CLIENT_ID,
 			clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+		}),
+		Discord({
+			clientId: process.env.DISCORD_CLIENT_ID,
+			clientSecret: process.env.DISCORD_CLIENT_SECRET,
 		}),
 		Credentials({
 			credentials: {

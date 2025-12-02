@@ -2,13 +2,12 @@
 
 import { cn } from "@/lib/utils";
 import { useSession } from "next-auth/react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { TbCameraSelfie } from "react-icons/tb";
 import { Button } from "../ui/button";
-import { ModeToggle } from "../ui/theme-mode-toggle";
 import { navigationEntries } from "./entries";
+import UserProfile from "./user-profile";
 
 export default function NavigationHeader() {
 	const pathname = usePathname();
@@ -42,15 +41,7 @@ export default function NavigationHeader() {
 					</Link>
 				))}
 			</div>
-			<div className="flex items-center gap-2">
-				<Image
-					src={session?.user?.image || ""}
-					alt="User"
-					width={32}
-					height={32}
-				/>
-				<ModeToggle />
-			</div>
+			<UserProfile />
 		</header>
 	);
 }

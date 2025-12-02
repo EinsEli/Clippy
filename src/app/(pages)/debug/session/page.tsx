@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
+import { SignOutButton } from "./sign-out-button";
 
 export default async function SessionPage() {
 	const session = await auth();
@@ -8,5 +9,10 @@ export default async function SessionPage() {
 		return redirect("/auth");
 	}
 
-	return <pre>{JSON.stringify(session, null, 2)}</pre>;
+	return (
+		<div>
+			<pre>{JSON.stringify(session, null, 2)}</pre>
+			<SignOutButton />
+		</div>
+	);
 }
