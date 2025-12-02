@@ -43,7 +43,7 @@ const clipUploadFormSchema = z.object({
 			`Only ${ACCEPTED_VIDEO_TYPES.map((type) => type.split("/")[1]).join(", ")} formats are supported.`,
 		),
 });
-export type ClipUploadFormValues = z.infer<typeof clipUploadFormSchema>;
+type ClipUploadFormValues = z.infer<typeof clipUploadFormSchema>;
 
 export function UploadForm() {
 	const [selectedFile, setSelectedFile] = useAtom(selectedFileAtom);
@@ -65,9 +65,21 @@ export function UploadForm() {
 
 	const onSubmit = async (data: ClipUploadFormValues) => {
 		setIsUploading(true);
-		uploadClip(data)
+
+		// Create FormData for file upload
+		const formData = new FormData();
+		formData.append("file", data.file);
+		formData.append("gameName", data.game.name);
+
+		uploadClip(formData, {
+			title: data.title,
+			game: data.game,
+		})
 			.then((clip) => {
 				console.log(clip);
+				// Reset form after successful upload
+				form.reset();
+				setSelectedFile(undefined);
 			})
 			.catch((error) => {
 				console.error(error);

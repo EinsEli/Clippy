@@ -1,12 +1,21 @@
 "use server";
 
 import { auth } from "@/auth";
-import { ClipUploadFormValues } from "@/components/upload/upload-form";
 import { prisma } from "@/lib/db";
 import { InternalServerError, NoSessionError } from "@/types/errors";
+import { GameWithoutClips } from "@/types/games";
 import { Clip } from "@prisma/client";
+import { uploadToGoogleDrive } from "./upload";
 
-export async function uploadClip(data: ClipUploadFormValues): Promise<Clip> {
+export interface CreateClipData {
+	title: string;
+	game: GameWithoutClips;
+}
+
+export async function uploadClip(
+	formData: FormData,
+	clipData: CreateClipData,
+): Promise<Clip> {
 	const session = await auth();
 
 	// Block unauthenticated users
@@ -14,17 +23,24 @@ export async function uploadClip(data: ClipUploadFormValues): Promise<Clip> {
 		throw new NoSessionError();
 	}
 
+	// Upload file to Google Drive
+	const uploadResult = await uploadToGoogleDrive(formData).catch((error) => {
+		throw new InternalServerError(
+			"Failed to upload to Google Drive: " + (error as Error).message,
+		);
+	});
+
 	const game = await prisma.game
 		.upsert({
-			where: { id: data.game.id },
+			where: { id: clipData.game.id },
 			update: {
-				name: data.game.name,
-				thumbnailUrl: data.game.thumbnailUrl,
+				name: clipData.game.name,
+				thumbnailUrl: clipData.game.thumbnailUrl,
 			},
 			create: {
-				id: data.game.id,
-				name: data.game.name,
-				thumbnailUrl: data.game.thumbnailUrl,
+				id: clipData.game.id,
+				name: clipData.game.name,
+				thumbnailUrl: clipData.game.thumbnailUrl,
 			},
 		})
 		.catch((error) => {
@@ -36,11 +52,11 @@ export async function uploadClip(data: ClipUploadFormValues): Promise<Clip> {
 	const clip = await prisma.clip
 		.create({
 			data: {
-				title: data.title,
+				title: clipData.title,
 				gameId: game.id,
 				userId: session.user.id,
-				url: "https://link.einseli.me/logo",
-				rawUrl: "https://link.einseli.me/logo",
+				url: uploadResult.webViewLink,
+				rawUrl: uploadResult.webContentLink,
 			},
 		})
 		.catch((error) => {
