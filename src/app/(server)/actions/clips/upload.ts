@@ -1,7 +1,6 @@
 "use server";
 
 import { auth } from "@/auth";
-import { prisma } from "@/lib/db";
 import { NoSessionError } from "@/types/errors";
 import { google } from "googleapis";
 import { Readable } from "stream";
@@ -13,26 +12,16 @@ export interface UploadToGoogleDriveResult {
 }
 
 /**
- * Gets the Google OAuth2 client with a valid access token.
+ * Gets the Google OAuth2 client with a valid access token using system credentials.
  * Automatically refreshes the token if it has expired.
  */
-async function getGoogleAuthClient(userId: string) {
-	// Get the Google account from the database
-	const account = await prisma.account.findFirst({
-		where: {
-			userId: userId,
-			provider: "google",
-		},
-	});
+async function getGoogleAuthClient() {
+	const systemRefreshToken = process.env.GOOGLE_REFRESH_TOKEN;
 
-	if (!account) {
+	if (!systemRefreshToken) {
 		throw new Error(
-			"No Google account linked. Please sign in with Google first.",
+			"GOOGLE_REFRESH_TOKEN is not set in environment variables.",
 		);
-	}
-
-	if (!account.access_token) {
-		throw new Error("No access token found for Google account.");
 	}
 
 	const oauth2Client = new google.auth.OAuth2(
@@ -40,53 +29,24 @@ async function getGoogleAuthClient(userId: string) {
 		process.env.GOOGLE_CLIENT_SECRET,
 	);
 
-	// Check if token is expired or will expire soon (within 5 minutes)
-	const now = Math.floor(Date.now() / 1000);
-	const isExpired = account.expires_at && account.expires_at < now + 300;
+	// Use system-level credentials
+	oauth2Client.setCredentials({
+		refresh_token: systemRefreshToken,
+	});
 
-	if (isExpired && account.refresh_token) {
-		// Refresh the token
-		oauth2Client.setCredentials({
-			refresh_token: account.refresh_token,
-		});
-
-		try {
-			const { credentials } = await oauth2Client.refreshAccessToken();
-
-			// Update the token in the database
-			await prisma.account.update({
-				where: {
-					provider_providerAccountId: {
-						provider: "google",
-						providerAccountId: account.providerAccountId,
-					},
-				},
-				data: {
-					access_token: credentials.access_token,
-					expires_at: credentials.expiry_date
-						? Math.floor(credentials.expiry_date / 1000)
-						: undefined,
-					refresh_token:
-						credentials.refresh_token || account.refresh_token,
-				},
-			});
-
-			oauth2Client.setCredentials(credentials);
-		} catch (error) {
-			throw new Error(
-				"Failed to refresh Google access token. Please sign in with Google again. " +
-					(error as Error).message,
-			);
-		}
-	} else {
-		// Use existing token
-		oauth2Client.setCredentials({
-			access_token: account.access_token,
-			refresh_token: account.refresh_token || undefined,
-		});
+	// If the refresh token is valid, we can use it directly without explicitly calling refreshAccessToken()
+	// The client will automatically refresh the access token when making requests if a refresh token is present.
+	// However, calling getAccessToken() explicitly can verify the credentials early.
+	try {
+		// Attempt to get an access token to verify the refresh token is valid
+		await oauth2Client.getAccessToken();
+		return oauth2Client;
+	} catch (error) {
+		console.error("Failed to refresh system Google access token:", error);
+		throw new Error(
+			"Failed to authenticate with system Google Drive account. Please check server logs.",
+		);
 	}
-
-	return oauth2Client;
 }
 
 /**
@@ -114,7 +74,7 @@ export async function uploadToGoogleDrive(
 	}
 
 	// Get authenticated Google client
-	const oauth2Client = await getGoogleAuthClient(session.user.id);
+	const oauth2Client = await getGoogleAuthClient();
 	const drive = google.drive({ version: "v3", auth: oauth2Client });
 
 	// Find or create the root "Clips" folder
