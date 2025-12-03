@@ -56,7 +56,7 @@ export async function uploadClip(
 				gameId: game.id,
 				userId: session.user.id,
 				url: uploadResult.webViewLink,
-				rawUrl: uploadResult.webContentLink,
+				rawUrl: `https://drive.usercontent.google.com/download?id=${uploadResult.fileId}`,
 			},
 		})
 		.catch((error) => {

@@ -36,24 +36,6 @@ export default function ClipFormContainer() {
 			)}
 			{selectedFile && <UploadedFileInfo file={selectedFile} />}
 			{uploadResult && <Completed clip={uploadResult} />}
-			{/* DEBUG */}
-			{/* <Completed clip={{
-				createdAt: new Date(),
-				updatedAt: new Date(),
-				title: "Test Clip",
-				url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-				rawUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-				gameId: 1,
-				userId: "123",
-				id: "123",
-				game: {
-					id: 1,
-					name: "Test Game",
-					thumbnailUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-					createdAt: new Date(),
-					updatedAt: new Date(),
-				},
-			}} /> */}
 		</div>
 	);
 }
