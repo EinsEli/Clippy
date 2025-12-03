@@ -1,7 +1,11 @@
 "use client";
 
 import { uploadClip } from "@/app/(server)/actions/clips/add-new";
-import { isUploadingAtom, selectedFileAtom } from "@/atoms/upload";
+import {
+	isUploadingAtom,
+	selectedFileAtom,
+	uploadResultAtom,
+} from "@/atoms/upload";
 import { Button } from "@/components/ui/button";
 import {
 	Form,
@@ -14,7 +18,7 @@ import {
 import { cn } from "@/lib/utils";
 import { GameWithoutClips } from "@/types/games";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useAtom } from "jotai";
+import { useAtom, useSetAtom } from "jotai";
 import { Loader2 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
@@ -48,7 +52,9 @@ type ClipUploadFormValues = z.infer<typeof clipUploadFormSchema>;
 export function UploadForm() {
 	const [selectedFile, setSelectedFile] = useAtom(selectedFileAtom);
 	const [isUploading, setIsUploading] = useAtom(isUploadingAtom);
+	const setUploadResult = useSetAtom(uploadResultAtom);
 	const fileInputRef = useRef<HTMLInputElement>(null);
+
 	const form = useForm<ClipUploadFormValues>({
 		resolver: zodResolver(clipUploadFormSchema),
 		defaultValues: {
@@ -80,6 +86,7 @@ export function UploadForm() {
 				// Reset form after successful upload
 				form.reset();
 				setSelectedFile(undefined);
+				setUploadResult(clip);
 			})
 			.catch((error) => {
 				console.error(error);

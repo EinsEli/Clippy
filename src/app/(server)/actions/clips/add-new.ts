@@ -2,9 +2,9 @@
 
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
+import { ClipWithGame } from "@/types/clips";
 import { InternalServerError, NoSessionError } from "@/types/errors";
 import { GameWithoutClips } from "@/types/games";
-import { Clip } from "@prisma/client";
 import { uploadToGoogleDrive } from "./upload";
 
 export interface CreateClipData {
@@ -15,7 +15,7 @@ export interface CreateClipData {
 export async function uploadClip(
 	formData: FormData,
 	clipData: CreateClipData,
-): Promise<Clip> {
+): Promise<ClipWithGame> {
 	const session = await auth();
 
 	// Block unauthenticated users
@@ -65,5 +65,8 @@ export async function uploadClip(
 			);
 		});
 
-	return clip;
+	return {
+		...clip,
+		game: game,
+	};
 }
