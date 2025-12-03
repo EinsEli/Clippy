@@ -21,7 +21,6 @@ import {
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { GameWithoutClips } from "@/types/games";
-import { Game } from "@prisma/client";
 import { useEffect, useRef, useState } from "react";
 
 export function GameSearch({
@@ -29,8 +28,8 @@ export function GameSearch({
 	onChange,
 	placeholder = "Search for a game...",
 }: {
-	value: Game | undefined;
-	onChange: (game: Game | undefined) => void;
+	value: GameWithoutClips | undefined;
+	onChange: (game: GameWithoutClips | undefined) => void;
 	placeholder?: string;
 }) {
 	const [open, setOpen] = useState(false);
