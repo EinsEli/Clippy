@@ -12,6 +12,9 @@ export default function AuthPage() {
 			<Button onClick={() => signIn("credentials")}>
 				Sign in with Email
 			</Button>
+			<Button onClick={() => signIn("discord")}>
+				Sign in with Discord
+			</Button>
 		</div>
 	);
 }

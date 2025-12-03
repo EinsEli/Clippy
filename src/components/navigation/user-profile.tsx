@@ -10,7 +10,7 @@ export default function UserProfile() {
 	return (
 		<Popover>
 			<PopoverTrigger>
-				<Avatar>
+				<Avatar className="cursor-pointer outline outline-1 outline-border">
 					<AvatarImage src={session?.user?.image || ""} />
 					<AvatarFallback>
 						{session?.user?.name?.charAt(0)}

@@ -61,11 +61,11 @@ export function Completed({ clip }: { clip: ClipWithGame }) {
 								<TbLink className="text-muted-foreground" />
 							</div>
 							<Link
-								href={clip.url}
+								href={clip.rawUrl}
 								target="_blank"
 								className="line-clamp-1"
 							>
-								{clip.url}
+								{clip.rawUrl}
 							</Link>
 							<div className="flex items-center justify-center size-6 shrink-0">
 								<Button
