@@ -40,7 +40,7 @@ export function ClipDeleteDialog({
 			router.refresh();
 		} catch (error) {
 			console.error("Failed to delete clip:", error);
-			toast.error("Failed to delete clip");
+			toast.error("Failed to delete clip: " + (error as Error).message);
 		} finally {
 			setIsDeleting(false);
 			onOpenChange(false);
