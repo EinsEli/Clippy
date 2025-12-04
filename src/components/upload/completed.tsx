@@ -41,7 +41,7 @@ export function Completed({ clip }: { clip: ClipWithGame }) {
 			.then(() => {
 				toast.success("Clip sent to Discord");
 			})
-			.catch((error) => {
+			.catch(() => {
 				toast.error("Failed to send clip to Discord");
 			});
 	};
