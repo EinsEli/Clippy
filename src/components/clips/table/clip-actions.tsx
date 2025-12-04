@@ -69,7 +69,7 @@ export function ClipActions({ clip }: ClipActionsProps) {
 						Open in Drive
 					</DropdownMenuItem>
 					<DropdownMenuSeparator />
-					<DropdownMenuItem onClick={handleSendToDiscord}>
+					<DropdownMenuItem onClick={handleSendToDiscord} disabled>
 						<LuSend className="mr-2 h-4 w-4" />
 						Send to Discord
 					</DropdownMenuItem>

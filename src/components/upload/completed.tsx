@@ -92,7 +92,7 @@ export function Completed({ clip }: { clip: ClipWithGame }) {
 						</span>
 					</div>
 					<div className="flex flex-col gap-2 items-center w-full">
-						<Button variant="outline" className="w-full">
+						<Button variant="outline" className="w-full" disabled>
 							Send to Discord
 						</Button>
 						<Button
