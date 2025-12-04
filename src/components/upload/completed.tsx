@@ -4,16 +4,21 @@ import { ClipWithGame } from "@/types/clips";
 import { useSetAtom } from "jotai";
 import { LucideCloudCheck } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LuCheck, LuCopy, LuFile, LuGamepad2 } from "react-icons/lu";
 import { TbLink } from "react-icons/tb";
 import { Button } from "../ui/button";
 import { Card, CardContent } from "../ui/card";
+import { triggerConfetti } from "../ui/confetti";
 import { Separator } from "../ui/separator";
 
 export function Completed({ clip }: { clip: ClipWithGame }) {
 	const setUploadResult = useSetAtom(uploadResultAtom);
 	const [copied, setCopied] = useState(false);
+
+	useEffect(() => {
+		triggerConfetti();
+	}, [clip]);
 
 	const handleCopy = () => {
 		navigator.clipboard.writeText(

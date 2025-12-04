@@ -21,6 +21,7 @@ import {
 	LuSend,
 	LuTrash,
 } from "react-icons/lu";
+import { toast } from "sonner";
 
 interface ClipActionsProps {
 	clip: ClipWithGame;
@@ -36,9 +37,11 @@ export function ClipActions({ clip }: ClipActionsProps) {
 		setIsDeleting(true);
 		try {
 			await removeClip(clip.id);
+			toast.success("Clip deleted successfully");
 			router.refresh();
 		} catch (error) {
 			console.error("Failed to delete clip:", error);
+			toast.error("Failed to delete clip");
 		} finally {
 			setIsDeleting(false);
 		}

@@ -1,4 +1,5 @@
 import { auth } from "@/auth";
+import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/ui/theme-provider";
 import { Provider as JotaiProvider } from "jotai";
 import type { Metadata } from "next";
@@ -43,7 +44,10 @@ export default async function RootLayout({
 							enableSystem
 							disableTransitionOnChange
 						>
-							<JotaiProvider>{children}</JotaiProvider>
+							<JotaiProvider>
+								{children}
+								<Toaster />
+							</JotaiProvider>
 						</ThemeProvider>
 					</SessionProvider>
 				</body>
