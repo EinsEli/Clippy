@@ -8,7 +8,14 @@ import { LucideCloudCheck } from "lucide-react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { LuCheck, LuCopy, LuFile, LuGamepad2 } from "react-icons/lu";
+import {
+	LuCheck,
+	LuCopy,
+	LuFile,
+	LuGamepad2,
+	LuLoader,
+	LuSend,
+} from "react-icons/lu";
 import { TbLink } from "react-icons/tb";
 import { toast } from "sonner";
 import { Button } from "../ui/button";
@@ -20,6 +27,7 @@ export function Completed({ clip }: { clip: ClipWithGame }) {
 	const setUploadResult = useSetAtom(uploadResultAtom);
 	const [copied, setCopied] = useState(false);
 	const { data: session } = useSession();
+	const [isSendingToDiscord, setIsSendingToDiscord] = useState(false);
 
 	useEffect(() => {
 		triggerConfetti();
@@ -34,6 +42,9 @@ export function Completed({ clip }: { clip: ClipWithGame }) {
 	};
 
 	const handleSendToDiscord = async () => {
+		if (isSendingToDiscord) return;
+
+		setIsSendingToDiscord(true);
 		await sendClipToDiscord({
 			...clip,
 			user: session?.user as Omit<User, "password">,
@@ -43,6 +54,9 @@ export function Completed({ clip }: { clip: ClipWithGame }) {
 			})
 			.catch(() => {
 				toast.error("Failed to send clip to Discord");
+			})
+			.finally(() => {
+				setIsSendingToDiscord(false);
 			});
 	};
 
@@ -114,8 +128,19 @@ export function Completed({ clip }: { clip: ClipWithGame }) {
 							variant="outline"
 							className="w-full"
 							onClick={handleSendToDiscord}
+							disabled={isSendingToDiscord}
 						>
-							Send to Discord
+							{isSendingToDiscord ? (
+								<>
+									<LuLoader className="mr-2 h-4 w-4 animate-spin" />
+									Sending...
+								</>
+							) : (
+								<>
+									<LuSend className="mr-2 h-4 w-4" />
+									Send to Discord
+								</>
+							)}
 						</Button>
 						<Button
 							variant="link"
