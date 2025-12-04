@@ -11,9 +11,9 @@ export default function ClipStatus({ status }: ClipStatusProps) {
 		return (
 			<Badge
 				variant="outline"
-				className="flex w-fit shrink-0 items-center justify-center gap-1 rounded-full border border-green-600/10 px-2 py-0.5 text-xs font-medium bg-green-600/10 text-green-600 dark:bg-green-400/10 dark:text-green-400"
+				className="flex w-fit shrink-0 items-center justify-center gap-1 rounded-full border border-emerald-600/10 px-2 py-0.5 text-xs font-medium bg-emerald-600/10 text-emerald-600 dark:bg-emerald-400/10 dark:text-emerald-400"
 			>
-				<span className="size-1.5 rounded-full bg-green-600 dark:bg-green-400" />
+				<span className="size-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
 				Ready
 			</Badge>
 		);
