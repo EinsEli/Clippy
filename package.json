@@ -15,7 +15,7 @@
 		"prisma:seed": "prisma db seed",
 		"prisma:format": "prisma format",
 		"prisma:reset": "prisma migrate reset --force",
-		"vercel-build": "prisma generate && prisma migrate deploy && prisma migrate reset --force && next build"
+		"vercel-build": "prisma generate && prisma migrate deploy && next build"
 	},
 	"lint-staged": {
 		"*.{json,js,ts,jsx,tsx,html}": [
