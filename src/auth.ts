@@ -4,7 +4,6 @@ import argon2 from "argon2";
 import NextAuth, { CredentialsSignin, NextAuthConfig } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Discord from "next-auth/providers/discord";
-import Google from "next-auth/providers/google";
 
 export class InvalidCredentialsError extends CredentialsSignin {
 	code = "InvalidCredentialsError";
@@ -23,18 +22,6 @@ const authOptions: NextAuthConfig = {
 	secret: process.env.AUTH_SECRET,
 	experimental: { enableWebAuthn: true },
 	providers: [
-		Google({
-			allowDangerousEmailAccountLinking: true,
-			clientId: process.env.GOOGLE_CLIENT_ID,
-			clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-			authorization: {
-				params: {
-					scope: "openid email profile https://www.googleapis.com/auth/drive.file",
-					access_type: "offline",
-					prompt: "consent",
-				},
-			},
-		}),
 		Discord({
 			clientId: process.env.DISCORD_CLIENT_ID,
 			clientSecret: process.env.DISCORD_CLIENT_SECRET,
