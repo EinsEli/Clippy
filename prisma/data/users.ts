@@ -5,7 +5,7 @@ type UserSeedingData = Omit<User, "createdAt" | "updatedAt">;
 export const userSeedingData: UserSeedingData[] = [
 	{
 		id: "1",
-		name: "Example User",
+		name: process.env.CLIPPY_ADMIN_NAME || "Admin",
 		email: process.env.CLIPPY_ADMIN_EMAIL || "example@clippy.einseli.me",
 		emailVerified: new Date(),
 		password:

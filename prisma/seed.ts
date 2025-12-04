@@ -5,7 +5,13 @@ import { userSeedingData } from "./data/users";
 
 async function main() {
 	console.log("Seeding users...");
-	await prisma.user.createMany({ data: userSeedingData });
+	for (const user of userSeedingData) {
+		await prisma.user.upsert({
+			where: { id: user.id },
+			update: { ...user },
+			create: { ...user },
+		});
+	}
 	console.log("Seeding completed successfully!");
 }
 
