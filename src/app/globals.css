@@ -124,12 +124,12 @@
 /* Custom Tailwind Classes */
 :root {
 	--mix-amount: 100%;
-	--glow-transparency: 0.13;
+	--glow-transparency: 0.3;
 }
 
 .dark {
 	--mix-amount: 20%;
-	--glow-transparency: 0.07;
+	--glow-transparency: 0.2;
 }
 
 /* Grid Background */
@@ -153,7 +153,7 @@
 	animation: glow 10s infinite alternate;
 	background: radial-gradient(
 		100% 50% at 50% 0,
-		rgba(0, 162, 255, var(--glow-transparency)) 0,
+		rgba(177, 158, 239, var(--glow-transparency)) 0,
 		transparent 50%,
 		transparent 100%
 	);
