@@ -58,6 +58,29 @@ interface InitiateUploadResponse {
 }
 
 /**
+ * Erstellt einen Dateinamen im Stil: YYYY-MM-DD_HH-MM-TITLE.EXT
+ */
+function generateFileName(title: string, originalFileName: string): string {
+	const now = new Date();
+	const year = now.getFullYear();
+	const month = String(now.getMonth() + 1).padStart(2, "0");
+	const day = String(now.getDate()).padStart(2, "0");
+	const hours = String(now.getHours()).padStart(2, "0");
+	const minutes = String(now.getMinutes()).padStart(2, "0");
+
+	const dateStr = `${year}-${month}-${day}_${hours}-${minutes}`;
+
+	const extension = originalFileName.split(".").pop() || "mp4";
+
+	const sanitizedTitle = title
+		.trim()
+		.replace(/\s+/g, "_")
+		.replace(/[^a-zA-Z0-9_\-äöüÄÖÜß]/g, "");
+
+	return `${dateStr}_${sanitizedTitle}.${extension}`;
+}
+
+/**
  * Uploads a file directly to Google Drive using a resumable upload session.
  * This bypasses Vercel's 4.5MB body limit by uploading directly from the client.
  *
@@ -66,6 +89,7 @@ interface InitiateUploadResponse {
  */
 async function uploadDirectToGoogleDrive(
 	file: File,
+	fileName: string,
 	gameName: string,
 	onProgress?: (progress: number) => void,
 ): Promise<{ gameFolderId: string }> {
@@ -74,7 +98,7 @@ async function uploadDirectToGoogleDrive(
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({
-			fileName: file.name,
+			fileName: fileName,
 			fileSize: file.size,
 			mimeType: file.type,
 			gameName: gameName,
@@ -148,10 +172,14 @@ export function UploadForm() {
 		setIsUploading(true);
 		setUploadProgress(0);
 
+		// Generate filename with date prefix: DATUM_ClipTitle.extension
+		const fileName = generateFileName(data.title, data.file.name);
+
 		try {
 			// Step 1: Upload directly to Google Drive (bypasses Vercel's 4.5MB limit)
 			const { gameFolderId } = await uploadDirectToGoogleDrive(
 				data.file,
+				fileName,
 				data.game.name,
 				(progress) => setUploadProgress(progress),
 			);
@@ -164,7 +192,7 @@ export function UploadForm() {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
-					fileName: data.file.name,
+					fileName: fileName,
 					gameFolderId,
 					title: data.title,
 					game: data.game,
