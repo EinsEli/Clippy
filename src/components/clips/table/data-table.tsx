@@ -6,6 +6,7 @@ import {
 	getCoreRowModel,
 	useReactTable,
 } from "@tanstack/react-table";
+import { AnimatePresence, motion } from "motion/react";
 
 import {
 	Table,
@@ -20,6 +21,8 @@ interface DataTableProps<TData extends { id: string }, TValue> {
 	columns: ColumnDef<TData, TValue>[];
 	data: TData[];
 }
+
+const MotionTableRow = motion.create(TableRow);
 
 export function DataTable<TData extends { id: string }, TValue>({
 	columns,
@@ -62,41 +65,48 @@ export function DataTable<TData extends { id: string }, TValue>({
 				))}
 			</TableHeader>
 			<TableBody>
-				{table.getRowModel().rows?.length ? (
-					table.getRowModel().rows.map((row) => (
-						<TableRow
-							key={row.id}
-							data-state={row.getIsSelected() && "selected"}
+				<AnimatePresence mode="popLayout">
+					{table.getRowModel().rows?.length ? (
+						table.getRowModel().rows.map((row) => (
+							<MotionTableRow
+								key={row.id}
+								data-state={row.getIsSelected() && "selected"}
+								layout
+							>
+								{row.getVisibleCells().map((cell) => (
+									<TableCell
+										key={cell.id}
+										className="px-4 py-3 text-left align-center"
+										style={{
+											width:
+												cell.column.getSize() !== 150
+													? cell.column.getSize()
+													: undefined,
+										}}
+									>
+										{flexRender(
+											cell.column.columnDef.cell,
+											cell.getContext(),
+										)}
+									</TableCell>
+								))}
+							</MotionTableRow>
+						))
+					) : (
+						<MotionTableRow
+							initial={{ opacity: 0 }}
+							animate={{ opacity: 1 }}
+							transition={{ duration: 0.3 }}
 						>
-							{row.getVisibleCells().map((cell) => (
-								<TableCell
-									key={cell.id}
-									className="px-4 py-3 text-left align-center"
-									style={{
-										width:
-											cell.column.getSize() !== 150
-												? cell.column.getSize()
-												: undefined,
-									}}
-								>
-									{flexRender(
-										cell.column.columnDef.cell,
-										cell.getContext(),
-									)}
-								</TableCell>
-							))}
-						</TableRow>
-					))
-				) : (
-					<TableRow>
-						<TableCell
-							colSpan={columns.length}
-							className="h-24 px-6 py-4 text-center"
-						>
-							No clips yet.
-						</TableCell>
-					</TableRow>
-				)}
+							<TableCell
+								colSpan={columns.length}
+								className="h-24 px-6 py-4 text-center"
+							>
+								No clips yet.
+							</TableCell>
+						</MotionTableRow>
+					)}
+				</AnimatePresence>
 			</TableBody>
 		</Table>
 	);

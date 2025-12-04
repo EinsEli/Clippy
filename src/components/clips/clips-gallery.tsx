@@ -3,7 +3,6 @@ import { columns } from "@/components/clips/table/columns";
 import { DataTable } from "@/components/clips/table/data-table";
 import Link from "next/link";
 import { LuVideo } from "react-icons/lu";
-import { Card } from "../ui/card";
 import {
 	Empty,
 	EmptyDescription,
@@ -11,12 +10,13 @@ import {
 	EmptyMedia,
 	EmptyTitle,
 } from "../ui/empty";
+import { AnimatedGalleryCard } from "./animated-gallery-card";
 
 export default async function ClipsGallery() {
 	const clips = await getAllClips();
 
 	return (
-		<Card className="h-full w-full bg-background p-0">
+		<AnimatedGalleryCard>
 			{clips.length === 0 && (
 				<Empty>
 					<EmptyMedia variant="icon">
@@ -38,6 +38,6 @@ export default async function ClipsGallery() {
 				</Empty>
 			)}
 			{clips.length > 0 && <DataTable columns={columns} data={clips} />}
-		</Card>
+		</AnimatedGalleryCard>
 	);
 }
