@@ -3,7 +3,7 @@
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { TbCameraSelfie } from "react-icons/tb";
+import { LuPaperclip } from "react-icons/lu";
 import { Button } from "../ui/button";
 import { navigationEntries } from "./entries";
 import UserProfile from "./user-profile";
@@ -19,7 +19,7 @@ export default function NavigationHeader() {
 					className="bg-primary/5 border-primary/10 flex items-center rounded-md border p-2"
 					href="/dashboard/upload"
 				>
-					<TbCameraSelfie className="size-6" strokeWidth={2} />
+					<LuPaperclip className="size-6" strokeWidth={2} />
 				</Link>
 				<span className="text-lg font-semibold">Clippy</span>
 			</div>

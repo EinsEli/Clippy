@@ -5,8 +5,7 @@ export default async function Page() {
 	const session = await auth();
 
 	if (session) {
-		// return redirect("/dashboard");
-		return redirect("/debug/session");
+		return redirect("/dashboard");
 	} else {
 		return redirect("/auth");
 	}
