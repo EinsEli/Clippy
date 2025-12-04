@@ -74,7 +74,7 @@ export default function AuthSignInCard() {
 		<Card className="border-none bg-transparent shadow-none">
 			<CardHeader>
 				<CardTitle className="flex flex-col items-center gap-4">
-					<Logo variant="icon" size={48} animated />
+					<Logo size={48} animated />
 					<h1 className="text-3xl font-semibold text-center text-balance">
 						Sign in to Clippy
 					</h1>

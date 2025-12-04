@@ -19,7 +19,7 @@ export default function Page() {
 	}, [router]);
 
 	return (
-		<div className="w-[22rem] sm:w-96">
+		<div className="w-88 sm:w-96">
 			<AuthSignInCard />
 		</div>
 	);
