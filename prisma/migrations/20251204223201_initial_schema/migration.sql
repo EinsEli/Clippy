@@ -1,6 +1,8 @@
 -- CreateTable
 CREATE TABLE "Game" (
     "id" SERIAL NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
     "name" TEXT NOT NULL,
     "thumbnailUrl" TEXT,
 
@@ -13,8 +15,7 @@ CREATE TABLE "Clip" (
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
     "title" TEXT NOT NULL,
-    "url" TEXT NOT NULL,
-    "rawUrl" TEXT NOT NULL,
+    "driveFileId" TEXT NOT NULL,
     "gameId" INTEGER NOT NULL,
     "userId" TEXT NOT NULL,
 
