@@ -4,10 +4,15 @@ import {
 	ColumnDef,
 	flexRender,
 	getCoreRowModel,
+	getSortedRowModel,
+	SortingState,
 	useReactTable,
 } from "@tanstack/react-table";
 import { AnimatePresence, motion } from "motion/react";
+import { useState } from "react";
+import { LuArrowDown, LuArrowUp, LuArrowUpDown } from "react-icons/lu";
 
+import { Button } from "@/components/ui/button";
 import {
 	Table,
 	TableBody,
@@ -16,6 +21,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 
 interface DataTableProps<TData extends { id: string }, TValue> {
 	columns: ColumnDef<TData, TValue>[];
@@ -28,10 +34,17 @@ export function DataTable<TData extends { id: string }, TValue>({
 	columns,
 	data,
 }: DataTableProps<TData, TValue>) {
+	const [sorting, setSorting] = useState<SortingState>([]);
+
 	const table = useReactTable({
 		data,
 		columns,
 		getCoreRowModel: getCoreRowModel(),
+		getSortedRowModel: getSortedRowModel(),
+		onSortingChange: setSorting,
+		state: {
+			sorting,
+		},
 		getRowId: (row) => row.id,
 	});
 
@@ -41,10 +54,13 @@ export function DataTable<TData extends { id: string }, TValue>({
 				{table.getHeaderGroups().map((headerGroup) => (
 					<TableRow key={headerGroup.id}>
 						{headerGroup.headers.map((header) => {
+							const canSort = header.column.getCanSort();
+							const sorted = header.column.getIsSorted();
+
 							return (
 								<TableHead
 									key={header.id}
-									className="px-4 py-3 text-left align-top"
+									className="px-4 py-3 text-left align-center"
 									style={{
 										width:
 											header.getSize() !== 150
@@ -52,12 +68,38 @@ export function DataTable<TData extends { id: string }, TValue>({
 												: undefined,
 									}}
 								>
-									{header.isPlaceholder
-										? null
-										: flexRender(
+									{header.isPlaceholder ? null : canSort ? (
+										<Button
+											variant="ghost"
+											size="sm"
+											className={cn(
+												"-ml-3 h-8 gap-1",
+												sorted && "text-foreground",
+											)}
+											onClick={() =>
+												header.column.toggleSorting(
+													sorted === "asc",
+												)
+											}
+										>
+											{flexRender(
 												header.column.columnDef.header,
 												header.getContext(),
 											)}
+											{sorted === "asc" ? (
+												<LuArrowUp className="h-4 w-4" />
+											) : sorted === "desc" ? (
+												<LuArrowDown className="h-4 w-4" />
+											) : (
+												<LuArrowUpDown className="h-4 w-4 text-muted-foreground" />
+											)}
+										</Button>
+									) : (
+										flexRender(
+											header.column.columnDef.header,
+											header.getContext(),
+										)
+									)}
 								</TableHead>
 							);
 						})}

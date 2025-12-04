@@ -12,6 +12,7 @@ export const columns: ColumnDef<ClipWithStatus>[] = [
 		id: "preview",
 		header: "Preview",
 		size: 60,
+		enableSorting: false,
 		cell: ({ row }) => {
 			const clip = row.original;
 			return <ClipPreview clip={clip} />;
@@ -41,6 +42,7 @@ export const columns: ColumnDef<ClipWithStatus>[] = [
 	},
 	{
 		id: "game",
+		accessorFn: (row) => row.game.name,
 		header: "Game",
 		cell: ({ row }) => {
 			const clip = row.original;
@@ -75,6 +77,8 @@ export const columns: ColumnDef<ClipWithStatus>[] = [
 						day: "2-digit",
 						month: "2-digit",
 						year: "numeric",
+						hour: "2-digit",
+						minute: "2-digit",
 					})}
 				</div>
 			);
@@ -84,6 +88,7 @@ export const columns: ColumnDef<ClipWithStatus>[] = [
 		id: "actions",
 		header: "",
 		size: 50,
+		enableSorting: false,
 		cell: ({ row }) => {
 			const clip = row.original;
 			return (
