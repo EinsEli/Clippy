@@ -2,6 +2,7 @@ import { sendClipToDiscord } from "@/app/(server)/actions/discord/send-to-channe
 import { uploadResultAtom } from "@/atoms/upload";
 import { getGoogleDriveDirectUrl } from "@/lib/url";
 import { ClipWithGame } from "@/types/clips";
+import { User } from "@prisma/client";
 import { useSetAtom } from "jotai";
 import { LucideCloudCheck } from "lucide-react";
 import { useSession } from "next-auth/react";
@@ -33,7 +34,10 @@ export function Completed({ clip }: { clip: ClipWithGame }) {
 	};
 
 	const handleSendToDiscord = async () => {
-		await sendClipToDiscord({ ...clip, user: session?.user })
+		await sendClipToDiscord({
+			...clip,
+			user: session?.user as Omit<User, "password">,
+		})
 			.then(() => {
 				toast.success("Clip sent to Discord");
 			})
