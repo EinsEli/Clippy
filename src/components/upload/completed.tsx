@@ -1,12 +1,15 @@
+import { sendClipToDiscord } from "@/app/(server)/actions/discord/send-to-channel";
 import { uploadResultAtom } from "@/atoms/upload";
 import { getGoogleDriveDirectUrl } from "@/lib/url";
 import { ClipWithGame } from "@/types/clips";
 import { useSetAtom } from "jotai";
 import { LucideCloudCheck } from "lucide-react";
+import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { LuCheck, LuCopy, LuFile, LuGamepad2 } from "react-icons/lu";
 import { TbLink } from "react-icons/tb";
+import { toast } from "sonner";
 import { Button } from "../ui/button";
 import { Card, CardContent } from "../ui/card";
 import { triggerConfetti } from "../ui/confetti";
@@ -15,6 +18,7 @@ import { Separator } from "../ui/separator";
 export function Completed({ clip }: { clip: ClipWithGame }) {
 	const setUploadResult = useSetAtom(uploadResultAtom);
 	const [copied, setCopied] = useState(false);
+	const { data: session } = useSession();
 
 	useEffect(() => {
 		triggerConfetti();
@@ -26,6 +30,16 @@ export function Completed({ clip }: { clip: ClipWithGame }) {
 		);
 		setCopied(true);
 		setTimeout(() => setCopied(false), 2000);
+	};
+
+	const handleSendToDiscord = async () => {
+		await sendClipToDiscord({ ...clip, user: session?.user })
+			.then(() => {
+				toast.success("Clip sent to Discord");
+			})
+			.catch((error) => {
+				toast.error("Failed to send clip to Discord");
+			});
 	};
 
 	return (
@@ -92,7 +106,11 @@ export function Completed({ clip }: { clip: ClipWithGame }) {
 						</span>
 					</div>
 					<div className="flex flex-col gap-2 items-center w-full">
-						<Button variant="outline" className="w-full" disabled>
+						<Button
+							variant="outline"
+							className="w-full"
+							onClick={handleSendToDiscord}
+						>
 							Send to Discord
 						</Button>
 						<Button

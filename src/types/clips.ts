@@ -7,7 +7,7 @@ export type ClipWithGame = Clip & {
 };
 
 export type ClipWithGameAndUser = ClipWithGame & {
-	user: User;
+	user: Omit<User, "password">;
 };
 
 export type ClipWithStatus = ClipWithGameAndUser & {

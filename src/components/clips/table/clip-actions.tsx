@@ -1,5 +1,6 @@
 "use client";
 
+import { sendClipToDiscord } from "@/app/(server)/actions/discord/send-to-channel";
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
@@ -9,31 +10,42 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { getGoogleDriveDirectUrl, getGoogleDriveViewUrl } from "@/lib/url";
-import { ClipWithGame } from "@/types/clips";
+import { ClipWithGameAndUser } from "@/types/clips";
 import { useState } from "react";
 import {
 	LuCopy,
 	LuEllipsis,
 	LuExternalLink,
+	LuLoader,
 	LuSend,
 	LuTrash,
 } from "react-icons/lu";
+import { toast } from "sonner";
 import { ClipDeleteDialog } from "./clip-delete-dialog";
 
 interface ClipActionsProps {
-	clip: ClipWithGame;
+	clip: ClipWithGameAndUser;
 }
 
 export function ClipActions({ clip }: ClipActionsProps) {
 	const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+	const [isSendingToDiscord, setIsSendingToDiscord] = useState(false);
 
-	const handleSendToDiscord = () => {
-		console.log("Sending to Discord:", {
-			clipId: clip.id,
-			title: clip.title,
-			driveFileId: clip.driveFileId,
-			game: clip.game.name,
-		});
+	const handleSendToDiscord = async () => {
+		if (isSendingToDiscord) return;
+
+		setIsSendingToDiscord(true);
+		try {
+			await sendClipToDiscord(clip);
+			toast.success("Clip sent to Discord");
+		} catch (error) {
+			console.error("Failed to send to Discord:", error);
+			toast.error(
+				"Failed to send to Discord: " + (error as Error).message,
+			);
+		} finally {
+			setIsSendingToDiscord(false);
+		}
 	};
 
 	const handleCopyLink = async () => {
@@ -41,8 +53,10 @@ export function ClipActions({ clip }: ClipActionsProps) {
 			await navigator.clipboard.writeText(
 				getGoogleDriveDirectUrl(clip.driveFileId),
 			);
+			toast.success("Link copied to clipboard");
 		} catch (error) {
 			console.error("Failed to copy link:", error);
+			toast.error("Failed to copy link");
 		}
 	};
 
@@ -55,7 +69,11 @@ export function ClipActions({ clip }: ClipActionsProps) {
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
 					<Button variant="ghost" size="icon-sm" className="h-8 w-8">
-						<LuEllipsis className="h-4 w-4" />
+						{isSendingToDiscord ? (
+							<LuLoader className="h-4 w-4 animate-spin" />
+						) : (
+							<LuEllipsis className="h-4 w-4" />
+						)}
 						<span className="sr-only">Open menu</span>
 					</Button>
 				</DropdownMenuTrigger>
@@ -69,8 +87,15 @@ export function ClipActions({ clip }: ClipActionsProps) {
 						Open in Drive
 					</DropdownMenuItem>
 					<DropdownMenuSeparator />
-					<DropdownMenuItem onClick={handleSendToDiscord} disabled>
-						<LuSend className="mr-2 h-4 w-4" />
+					<DropdownMenuItem
+						onClick={handleSendToDiscord}
+						disabled={isSendingToDiscord}
+					>
+						{isSendingToDiscord ? (
+							<LuLoader className="mr-2 h-4 w-4 animate-spin" />
+						) : (
+							<LuSend className="mr-2 h-4 w-4" />
+						)}
 						Send to Discord
 					</DropdownMenuItem>
 					<DropdownMenuSeparator />
