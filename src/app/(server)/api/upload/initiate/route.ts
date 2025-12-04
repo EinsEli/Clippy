@@ -1,87 +1,10 @@
 import { auth } from "@/auth";
-import { google } from "googleapis";
+import {
+	findOrCreateFolder,
+	getDriveClient,
+	getSystemDriveClient,
+} from "@/lib/google-drive";
 import { NextResponse } from "next/server";
-
-/**
- * Gets the Google OAuth2 client with a valid access token using system credentials.
- */
-async function getGoogleAuthClient() {
-	const systemRefreshToken = process.env.GOOGLE_REFRESH_TOKEN;
-
-	if (!systemRefreshToken) {
-		throw new Error(
-			"GOOGLE_REFRESH_TOKEN is not set in environment variables.",
-		);
-	}
-
-	const oauth2Client = new google.auth.OAuth2(
-		process.env.GOOGLE_CLIENT_ID,
-		process.env.GOOGLE_CLIENT_SECRET,
-	);
-
-	oauth2Client.setCredentials({
-		refresh_token: systemRefreshToken,
-	});
-
-	try {
-		await oauth2Client.getAccessToken();
-		return oauth2Client;
-	} catch (error) {
-		console.error("Failed to refresh system Google access token:", error);
-		throw new Error(
-			"Failed to authenticate with system Google Drive account.",
-		);
-	}
-}
-
-/**
- * Finds an existing folder by name or creates a new one.
- */
-async function findOrCreateFolder(
-	drive: ReturnType<typeof google.drive>,
-	folderName: string,
-	parentId?: string,
-): Promise<string> {
-	let query = `name='${folderName}' and mimeType='application/vnd.google-apps.folder' and trashed=false`;
-
-	if (parentId) {
-		query += ` and '${parentId}' in parents`;
-	}
-
-	const searchResponse = await drive.files.list({
-		q: query,
-		fields: "files(id, name)",
-		spaces: "drive",
-	});
-
-	if (searchResponse.data.files && searchResponse.data.files.length > 0) {
-		return searchResponse.data.files[0].id!;
-	}
-
-	const folderMetadata: {
-		name: string;
-		mimeType: string;
-		parents?: string[];
-	} = {
-		name: folderName,
-		mimeType: "application/vnd.google-apps.folder",
-	};
-
-	if (parentId) {
-		folderMetadata.parents = [parentId];
-	}
-
-	const createResponse = await drive.files.create({
-		requestBody: folderMetadata,
-		fields: "id",
-	});
-
-	if (!createResponse.data.id) {
-		throw new Error(`Failed to create folder: ${folderName}`);
-	}
-
-	return createResponse.data.id;
-}
 
 export interface InitiateUploadRequest {
 	fileName: string;
@@ -121,9 +44,9 @@ export async function POST(request: Request) {
 			);
 		}
 
-		// Get authenticated Google client
-		const oauth2Client = await getGoogleAuthClient();
-		const drive = google.drive({ version: "v3", auth: oauth2Client });
+		// Get authenticated Google clients
+		const oauth2Client = await getSystemDriveClient();
+		const drive = await getDriveClient();
 
 		// Find or create folder structure: Clips/{gameName}
 		const clipsFolderId = await findOrCreateFolder(drive, "Clips");

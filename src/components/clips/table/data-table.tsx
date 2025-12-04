@@ -16,12 +16,12 @@ import {
 	TableRow,
 } from "@/components/ui/table";
 
-interface DataTableProps<TData, TValue> {
+interface DataTableProps<TData extends { id: string }, TValue> {
 	columns: ColumnDef<TData, TValue>[];
 	data: TData[];
 }
 
-export function DataTable<TData, TValue>({
+export function DataTable<TData extends { id: string }, TValue>({
 	columns,
 	data,
 }: DataTableProps<TData, TValue>) {
@@ -29,6 +29,7 @@ export function DataTable<TData, TValue>({
 		data,
 		columns,
 		getCoreRowModel: getCoreRowModel(),
+		getRowId: (row) => row.id,
 	});
 
 	return (

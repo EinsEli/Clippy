@@ -2,6 +2,7 @@
 
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
+import { deleteFile, getDriveClient } from "@/lib/google-drive";
 import {
 	InternalServerError,
 	NoSessionError,
@@ -39,6 +40,14 @@ export async function removeClip(id: string) {
 				"Failed to remove clip: " + (error as Error).message,
 			);
 		});
+
+	// Delete the file from Google Drive
+	const drive = await getDriveClient();
+	await deleteFile(drive, clip.driveFileId).catch((error) => {
+		throw new InternalServerError(
+			"Failed to delete Google Drive file: " + (error as Error).message,
+		);
+	});
 
 	return true;
 }

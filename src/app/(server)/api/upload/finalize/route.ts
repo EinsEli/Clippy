@@ -1,40 +1,8 @@
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
+import { getDriveClient } from "@/lib/google-drive";
 import { ClipWithGame } from "@/types/clips";
-import { google } from "googleapis";
 import { NextResponse } from "next/server";
-
-/**
- * Gets the Google OAuth2 client with a valid access token using system credentials.
- */
-async function getGoogleAuthClient() {
-	const systemRefreshToken = process.env.GOOGLE_REFRESH_TOKEN;
-
-	if (!systemRefreshToken) {
-		throw new Error(
-			"GOOGLE_REFRESH_TOKEN is not set in environment variables.",
-		);
-	}
-
-	const oauth2Client = new google.auth.OAuth2(
-		process.env.GOOGLE_CLIENT_ID,
-		process.env.GOOGLE_CLIENT_SECRET,
-	);
-
-	oauth2Client.setCredentials({
-		refresh_token: systemRefreshToken,
-	});
-
-	try {
-		await oauth2Client.getAccessToken();
-		return oauth2Client;
-	} catch (error) {
-		console.error("Failed to refresh system Google access token:", error);
-		throw new Error(
-			"Failed to authenticate with system Google Drive account.",
-		);
-	}
-}
 
 export interface FinalizeUploadRequest {
 	fileName: string;
@@ -74,8 +42,7 @@ export async function POST(request: Request) {
 		}
 
 		// Get authenticated Google client
-		const oauth2Client = await getGoogleAuthClient();
-		const drive = google.drive({ version: "v3", auth: oauth2Client });
+		const drive = await getDriveClient();
 
 		// Find the uploaded file by name in the game folder
 		// We search for the most recently created file with this name

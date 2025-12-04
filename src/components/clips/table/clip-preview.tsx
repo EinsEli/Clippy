@@ -25,25 +25,21 @@ export function ClipPreview({ clip }: ClipPreviewProps) {
 		<Dialog open={isOpen} onOpenChange={setIsOpen}>
 			<DialogTrigger asChild>
 				<button
-					className="group relative aspect-video h-10 overflow-hidden rounded-md bg-muted transition-all hover:ring-2 hover:ring-primary focus:outline-none focus:ring-2 focus:ring-primary"
+					className="group relative h-10 aspect-video overflow-hidden rounded-md bg-muted transition-all hover:ring-2 hover:ring-primary focus:outline-none focus:ring-2 focus:ring-primary"
 					aria-label={`Play ${clip.title}`}
 				>
 					{/* Video thumbnail - we use a frame from the video */}
 					{!errorLoadingImage && (
-						<div className="relative aspect-video h-10 rounded-md overflow-hidden">
-							<Image
-								src={getGoogleDriveThumbnailUrl(
-									clip.driveFileId,
-								)}
-								alt={clip.title}
-								fill
-								className="object-cover"
-								onError={() => setErrorLoadingImage(true)}
-							/>
-						</div>
+						<Image
+							src={getGoogleDriveThumbnailUrl(clip.driveFileId)}
+							alt={clip.title}
+							fill
+							className="object-cover"
+							onError={() => setErrorLoadingImage(true)}
+						/>
 					)}
 					{errorLoadingImage && (
-						<div className="h-10 aspect-video w-full bg-muted rounded-md flex items-center justify-center">
+						<div className="absolute inset-0 flex items-center justify-center">
 							<LuClapperboard className="text-muted-foreground size-5" />
 						</div>
 					)}
