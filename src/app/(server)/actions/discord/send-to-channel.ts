@@ -28,6 +28,94 @@ interface DiscordEmbed {
 	timestamp?: string;
 }
 
+interface DiscordThread {
+	id: string;
+	name: string;
+	parent_id: string;
+	type: number;
+}
+
+interface DiscordChannel {
+	id: string;
+	guild_id: string;
+}
+
+interface DiscordActiveThreadsResponse {
+	threads: DiscordThread[];
+}
+
+interface DiscordArchivedThreadsResponse {
+	threads: DiscordThread[];
+}
+
+async function findExistingThread(
+	channelId: string,
+	threadName: string,
+): Promise<string | null> {
+	// Get channel info to retrieve guild_id
+	const channelResponse = await fetch(
+		`${DISCORD_API_BASE}/channels/${channelId}`,
+		{
+			headers: {
+				Authorization: `Bot ${DISCORD_BOT_TOKEN}`,
+			},
+		},
+	);
+
+	if (!channelResponse.ok) {
+		return null;
+	}
+
+	const channel: DiscordChannel = await channelResponse.json();
+	const guildId = channel.guild_id;
+
+	// Get active threads from guild
+	const activeThreadsResponse = await fetch(
+		`${DISCORD_API_BASE}/guilds/${guildId}/threads/active`,
+		{
+			headers: {
+				Authorization: `Bot ${DISCORD_BOT_TOKEN}`,
+			},
+		},
+	);
+
+	if (activeThreadsResponse.ok) {
+		const activeThreadsData: DiscordActiveThreadsResponse =
+			await activeThreadsResponse.json();
+		const matchingThread = activeThreadsData.threads?.find(
+			(thread) =>
+				thread.parent_id === channelId &&
+				thread.name.toLowerCase() === threadName.toLowerCase(),
+		);
+		if (matchingThread) {
+			return matchingThread.id;
+		}
+	}
+
+	// Check archived public threads
+	const archivedThreadsResponse = await fetch(
+		`${DISCORD_API_BASE}/channels/${channelId}/threads/archived/public`,
+		{
+			headers: {
+				Authorization: `Bot ${DISCORD_BOT_TOKEN}`,
+			},
+		},
+	);
+
+	if (archivedThreadsResponse.ok) {
+		const archivedThreadsData: DiscordArchivedThreadsResponse =
+			await archivedThreadsResponse.json();
+		const matchingThread = archivedThreadsData.threads?.find(
+			(thread) => thread.name.toLowerCase() === threadName.toLowerCase(),
+		);
+		if (matchingThread) {
+			return matchingThread.id;
+		}
+	}
+
+	return null;
+}
+
 export async function sendClipToDiscord(clip: ClipWithGameAndUser) {
 	const session = await auth();
 
@@ -71,31 +159,74 @@ export async function sendClipToDiscord(clip: ClipWithGameAndUser) {
 		embed.thumbnail = { url: clip.game.thumbnailUrl };
 	}
 
-	// Send embed first
-	const embedResponse = await fetch(
-		`${DISCORD_API_BASE}/channels/${DISCORD_CLIPS_CHANNEL_ID}/messages`,
-		{
-			method: "POST",
-			headers: {
-				Authorization: `Bot ${DISCORD_BOT_TOKEN}`,
-				"Content-Type": "application/json",
-			},
-			body: JSON.stringify({
-				embeds: [embed],
-			}),
-		},
+	const threadName = clip.game.name;
+
+	// Check if a thread with the game name already exists
+	const existingThreadId = await findExistingThread(
+		DISCORD_CLIPS_CHANNEL_ID,
+		threadName,
 	);
 
-	if (!embedResponse.ok) {
-		const error = await embedResponse.text();
-		throw new InternalServerError(
-			`Failed to send embed to Discord: ${embedResponse.status} ${error}`,
+	let threadId: string;
+
+	if (existingThreadId) {
+		// Post to existing thread
+		threadId = existingThreadId;
+
+		// Send embed to existing thread
+		const embedResponse = await fetch(
+			`${DISCORD_API_BASE}/channels/${threadId}/messages`,
+			{
+				method: "POST",
+				headers: {
+					Authorization: `Bot ${DISCORD_BOT_TOKEN}`,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({
+					embeds: [embed],
+				}),
+			},
 		);
+
+		if (!embedResponse.ok) {
+			const error = await embedResponse.text();
+			throw new InternalServerError(
+				`Failed to send embed to Discord thread: ${embedResponse.status} ${error}`,
+			);
+		}
+	} else {
+		// Create a new forum post/thread
+		const forumPostResponse = await fetch(
+			`${DISCORD_API_BASE}/channels/${DISCORD_CLIPS_CHANNEL_ID}/threads`,
+			{
+				method: "POST",
+				headers: {
+					Authorization: `Bot ${DISCORD_BOT_TOKEN}`,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({
+					name: threadName,
+					message: {
+						embeds: [embed],
+					},
+				}),
+			},
+		);
+
+		if (!forumPostResponse.ok) {
+			const error = await forumPostResponse.text();
+			throw new InternalServerError(
+				`Failed to create forum post on Discord: ${forumPostResponse.status} ${error}`,
+			);
+		}
+
+		const forumPost: DiscordThread = await forumPostResponse.json();
+		threadId = forumPost.id;
 	}
 
-	// Send direct link as second message
+	// Send direct link as second message in the thread
 	const linkResponse = await fetch(
-		`${DISCORD_API_BASE}/channels/${DISCORD_CLIPS_CHANNEL_ID}/messages`,
+		`${DISCORD_API_BASE}/channels/${threadId}/messages`,
 		{
 			method: "POST",
 			headers: {
@@ -111,7 +242,7 @@ export async function sendClipToDiscord(clip: ClipWithGameAndUser) {
 	if (!linkResponse.ok) {
 		const error = await linkResponse.text();
 		throw new InternalServerError(
-			`Failed to send link to Discord: ${linkResponse.status} ${error}`,
+			`Failed to send link to Discord thread: ${linkResponse.status} ${error}`,
 		);
 	}
 
