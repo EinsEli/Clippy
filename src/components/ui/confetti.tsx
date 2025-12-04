@@ -8,6 +8,15 @@ export function triggerConfetti() {
 	const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 100 };
 	const randomInRange = (min: number, max: number) =>
 		Math.random() * (max - min) + min;
+	const colors = [
+		"#6BBA46",
+		"#FFB829",
+		"#FF801A",
+		"#FD393E",
+		"#AA3D97",
+		"#009DDE",
+	];
+
 	const interval = window.setInterval(() => {
 		const timeLeft = animationEnd - Date.now();
 		if (timeLeft <= 0) {
@@ -18,11 +27,13 @@ export function triggerConfetti() {
 			...defaults,
 			particleCount,
 			origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
+			colors: colors,
 		});
 		confetti({
 			...defaults,
 			particleCount,
 			origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
+			colors: colors,
 		});
 	}, 250);
 }
