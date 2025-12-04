@@ -49,7 +49,10 @@ export async function POST(request: Request) {
 		const drive = await getDriveClient();
 
 		// Find or create folder structure: Clips/{gameName}
-		const clipsFolderId = await findOrCreateFolder(drive, "Clips");
+		const clipsFolderId = await findOrCreateFolder(
+			drive,
+			process.env.CLIPPY_FOLDER_NAME || "Clips",
+		);
 		const gameFolderId = await findOrCreateFolder(
 			drive,
 			gameName,
