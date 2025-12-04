@@ -1,4 +1,5 @@
 import { uploadResultAtom } from "@/atoms/upload";
+import { getGoogleDriveDirectUrl } from "@/lib/url";
 import { ClipWithGame } from "@/types/clips";
 import { useSetAtom } from "jotai";
 import { LucideCloudCheck } from "lucide-react";
@@ -15,13 +16,15 @@ export function Completed({ clip }: { clip: ClipWithGame }) {
 	const [copied, setCopied] = useState(false);
 
 	const handleCopy = () => {
-		navigator.clipboard.writeText(clip.url);
+		navigator.clipboard.writeText(
+			getGoogleDriveDirectUrl(clip.driveFileId),
+		);
 		setCopied(true);
 		setTimeout(() => setCopied(false), 2000);
 	};
 
 	return (
-		<Card className="bg-background flex h-full w-full flex-col rounded-lg p-0 pt-6">
+		<Card className="bg-background flex h-full w-full flex-col p-0 pt-6">
 			<CardContent className="flex flex-col gap-4 justify-center items-center h-full">
 				<div className="flex flex-col gap-4 justify-center items-center">
 					<div className="flex flex-col items-center justify-center gap-2 p-6 border border-border rounded-4xl">
@@ -61,11 +64,11 @@ export function Completed({ clip }: { clip: ClipWithGame }) {
 								<TbLink className="text-muted-foreground" />
 							</div>
 							<Link
-								href={clip.rawUrl}
+								href={getGoogleDriveDirectUrl(clip.driveFileId)}
 								target="_blank"
 								className="line-clamp-1"
 							>
-								{clip.rawUrl}
+								{getGoogleDriveDirectUrl(clip.driveFileId)}
 							</Link>
 							<div className="flex items-center justify-center size-6 shrink-0">
 								<Button

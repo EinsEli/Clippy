@@ -20,7 +20,7 @@ export default function ClipFormContainer() {
 	return (
 		<div className="flex h-full w-full flex-col gap-6 md:flex-row">
 			{!uploadResult && (
-				<Card className="bg-background flex h-full w-full flex-col rounded-lg p-0 pt-6">
+				<Card className="bg-background flex h-full w-full flex-col p-0 pt-6">
 					<CardHeader>
 						<CardTitle className="text-lg font-medium">
 							Upload a new clip

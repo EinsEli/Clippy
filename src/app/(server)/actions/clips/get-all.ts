@@ -2,10 +2,37 @@
 
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
-import { ClipWithGame } from "@/types/clips";
+import { getGoogleDriveThumbnailUrl } from "@/lib/url";
+import { ClipStatus, ClipWithGameAndUser, ClipWithStatus } from "@/types/clips";
 import { InternalServerError, NoSessionError } from "@/types/errors";
 
-export async function getAllClips(): Promise<ClipWithGame[]> {
+/**
+ * Checks if a clip is ready by checking if the thumbnail is available.
+ */
+async function checkClipStatus(driveFileId: string): Promise<ClipStatus> {
+	const thumbnailUrl = getGoogleDriveThumbnailUrl(driveFileId);
+
+	try {
+		const response = await fetch(thumbnailUrl, {
+			method: "HEAD",
+			redirect: "follow",
+		});
+
+		if (response.ok) {
+			return "ready";
+		}
+
+		if (response.status === 404) {
+			return "processing";
+		}
+
+		return "error";
+	} catch {
+		return "processing";
+	}
+}
+
+export async function getAllClips(): Promise<ClipWithStatus[]> {
 	const session = await auth();
 
 	// Block unauthenticated users
@@ -19,6 +46,7 @@ export async function getAllClips(): Promise<ClipWithGame[]> {
 			orderBy: { updatedAt: "desc" },
 			include: {
 				game: true,
+				user: true,
 			},
 		})
 		.catch((error) => {
@@ -27,5 +55,13 @@ export async function getAllClips(): Promise<ClipWithGame[]> {
 			);
 		});
 
-	return clips;
+	// Check status for all clips in parallel
+	const clipsWithStatus = await Promise.all(
+		clips.map(async (clip: ClipWithGameAndUser) => ({
+			...clip,
+			status: await checkClipStatus(clip.driveFileId),
+		})),
+	);
+
+	return clipsWithStatus;
 }

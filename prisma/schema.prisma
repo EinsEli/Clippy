@@ -30,8 +30,7 @@ model Clip {
 
   title    String
 
-  url	String
-  rawUrl String
+  driveFileId String
 
   gameId Int
   game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)

@@ -105,7 +105,7 @@ export function UploadedFileInfo({ file }: { file: File }) {
 	);
 
 	return (
-		<Card className="bg-background h-full w-full rounded-lg shadow-md md:w-96 shrink-0">
+		<Card className="bg-background h-full w-full shadow-md md:w-96 shrink-0">
 			<CardHeader>
 				<CardTitle className="text-lg font-medium">
 					Video Information

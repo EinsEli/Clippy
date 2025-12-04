@@ -138,8 +138,7 @@ export async function POST(request: Request) {
 				title: title,
 				gameId: dbGame.id,
 				userId: session.user.id,
-				url: webViewLink,
-				rawUrl: `https://drive.usercontent.google.com/download?id=${fileId}`,
+				driveFileId: fileId,
 			},
 		});
 

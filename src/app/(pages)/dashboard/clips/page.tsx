@@ -1,4 +1,4 @@
-import ClipsGallery from "@/components/gallery/clips-gallery";
+import ClipsGallery from "@/components/clips/clips-gallery";
 
 export default function Home() {
 	return <ClipsGallery />;

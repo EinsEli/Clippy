@@ -1,5 +1,15 @@
-import { Clip, Game } from "@prisma/client";
+import { Clip, Game, User } from "@prisma/client";
+
+export type ClipStatus = "ready" | "processing" | "error";
 
 export type ClipWithGame = Clip & {
 	game: Game;
+};
+
+export type ClipWithGameAndUser = ClipWithGame & {
+	user: User;
+};
+
+export type ClipWithStatus = ClipWithGameAndUser & {
+	status: ClipStatus;
 };
