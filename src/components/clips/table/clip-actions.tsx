@@ -1,6 +1,5 @@
 "use client";
 
-import { removeClip } from "@/app/(server)/actions/clips/remove";
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
@@ -11,41 +10,22 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { getGoogleDriveDirectUrl, getGoogleDriveViewUrl } from "@/lib/url";
 import { ClipWithGame } from "@/types/clips";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
 	LuCopy,
 	LuEllipsis,
 	LuExternalLink,
-	LuLoader,
 	LuSend,
 	LuTrash,
 } from "react-icons/lu";
-import { toast } from "sonner";
+import { ClipDeleteDialog } from "./clip-delete-dialog";
 
 interface ClipActionsProps {
 	clip: ClipWithGame;
 }
 
 export function ClipActions({ clip }: ClipActionsProps) {
-	const router = useRouter();
-	const [isDeleting, setIsDeleting] = useState(false);
-
-	const handleDelete = async () => {
-		if (isDeleting) return;
-
-		setIsDeleting(true);
-		try {
-			await removeClip(clip.id);
-			toast.success("Clip deleted successfully");
-			router.refresh();
-		} catch (error) {
-			console.error("Failed to delete clip:", error);
-			toast.error("Failed to delete clip");
-		} finally {
-			setIsDeleting(false);
-		}
-	};
+	const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
 	const handleSendToDiscord = () => {
 		console.log("Sending to Discord:", {
@@ -71,46 +51,44 @@ export function ClipActions({ clip }: ClipActionsProps) {
 	};
 
 	return (
-		<DropdownMenu>
-			<DropdownMenuTrigger asChild>
-				<Button
-					variant="ghost"
-					size="icon-sm"
-					className="h-8 w-8"
-					disabled={isDeleting}
-				>
-					{isDeleting ? (
-						<LuLoader className="h-4 w-4 animate-spin" />
-					) : (
+		<>
+			<DropdownMenu>
+				<DropdownMenuTrigger asChild>
+					<Button variant="ghost" size="icon-sm" className="h-8 w-8">
 						<LuEllipsis className="h-4 w-4" />
-					)}
-					<span className="sr-only">Open menu</span>
-				</Button>
-			</DropdownMenuTrigger>
-			<DropdownMenuContent align="end" className="w-48">
-				<DropdownMenuItem onClick={handleCopyLink}>
-					<LuCopy className="mr-2 h-4 w-4" />
-					Copy direct link
-				</DropdownMenuItem>
-				<DropdownMenuItem onClick={handleOpenInDrive}>
-					<LuExternalLink className="mr-2 h-4 w-4" />
-					Open in Drive
-				</DropdownMenuItem>
-				<DropdownMenuSeparator />
-				<DropdownMenuItem onClick={handleSendToDiscord}>
-					<LuSend className="mr-2 h-4 w-4" />
-					Send to Discord
-				</DropdownMenuItem>
-				<DropdownMenuSeparator />
-				<DropdownMenuItem
-					onClick={handleDelete}
-					className="text-destructive focus:text-destructive"
-					disabled={isDeleting}
-				>
-					<LuTrash className="mr-2 h-4 w-4 text-destructive" />
-					Delete
-				</DropdownMenuItem>
-			</DropdownMenuContent>
-		</DropdownMenu>
+						<span className="sr-only">Open menu</span>
+					</Button>
+				</DropdownMenuTrigger>
+				<DropdownMenuContent align="end" className="w-48">
+					<DropdownMenuItem onClick={handleCopyLink}>
+						<LuCopy className="mr-2 h-4 w-4" />
+						Copy direct link
+					</DropdownMenuItem>
+					<DropdownMenuItem onClick={handleOpenInDrive}>
+						<LuExternalLink className="mr-2 h-4 w-4" />
+						Open in Drive
+					</DropdownMenuItem>
+					<DropdownMenuSeparator />
+					<DropdownMenuItem onClick={handleSendToDiscord}>
+						<LuSend className="mr-2 h-4 w-4" />
+						Send to Discord
+					</DropdownMenuItem>
+					<DropdownMenuSeparator />
+					<DropdownMenuItem
+						onClick={() => setShowDeleteDialog(true)}
+						className="text-destructive focus:text-destructive"
+					>
+						<LuTrash className="mr-2 h-4 w-4 text-destructive" />
+						Delete
+					</DropdownMenuItem>
+				</DropdownMenuContent>
+			</DropdownMenu>
+
+			<ClipDeleteDialog
+				clip={clip}
+				open={showDeleteDialog}
+				onOpenChange={setShowDeleteDialog}
+			/>
+		</>
 	);
 }

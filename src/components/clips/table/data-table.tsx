@@ -12,16 +12,9 @@ import {
 } from "@tanstack/react-table";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import {
-	LuArrowDown,
-	LuArrowUp,
-	LuArrowUpDown,
-	LuSearch,
-	LuX,
-} from "react-icons/lu";
+import { LuArrowDown, LuArrowUp, LuArrowUpDown } from "react-icons/lu";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
 	Table,
 	TableBody,
@@ -31,6 +24,7 @@ import {
 	TableRow,
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
+import { DataTableSearch } from "./data-table-search";
 
 interface DataTableProps<TData extends { id: string }, TValue> {
 	columns: ColumnDef<TData, TValue>[];
@@ -61,37 +55,14 @@ export function DataTable<TData extends { id: string }, TValue>({
 		getRowId: (row) => row.id,
 	});
 
-	const titleFilterValue =
-		(table.getColumn("title")?.getFilterValue() as string) ?? "";
-
 	return (
 		<div className="flex h-full flex-col">
 			<div className="flex items-center gap-2 border-b px-4 py-3">
-				<div className="relative flex-1 max-w-sm">
-					<LuSearch className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-					<Input
-						placeholder="Search by title..."
-						value={titleFilterValue}
-						onChange={(e) =>
-							table
-								.getColumn("title")
-								?.setFilterValue(e.target.value)
-						}
-						className="pl-9 pr-9"
-					/>
-					{titleFilterValue && (
-						<Button
-							variant="ghost"
-							size="icon"
-							className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2"
-							onClick={() =>
-								table.getColumn("title")?.setFilterValue("")
-							}
-						>
-							<LuX className="h-4 w-4" />
-						</Button>
-					)}
-				</div>
+				<DataTableSearch
+					table={table}
+					column="title"
+					placeholder="Search by title..."
+				/>
 			</div>
 			<Table>
 				<TableHeader>
