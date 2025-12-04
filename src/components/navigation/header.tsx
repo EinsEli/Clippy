@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LuPaperclip } from "react-icons/lu";
 import { Button } from "../ui/button";
+import { ModeToggle } from "../ui/theme-mode-toggle";
 import { navigationEntries } from "./entries";
 import UserProfile from "./user-profile";
 
@@ -23,7 +24,7 @@ export default function NavigationHeader() {
 				</Link>
 				<span className="text-lg font-semibold">Clippy</span>
 			</div>
-			<div className="flex items-center gap-2">
+			<div className="flex items-center gap-2 overflow-x-auto px-4">
 				{navigationEntries.map((entry) => (
 					<Link key={entry.href} href={entry.href}>
 						<Button
@@ -39,7 +40,10 @@ export default function NavigationHeader() {
 					</Link>
 				))}
 			</div>
-			<UserProfile />
+			<div className="flex items-center gap-4">
+				<ModeToggle />
+				<UserProfile />
+			</div>
 		</header>
 	);
 }
