@@ -3,11 +3,15 @@
 import {
 	Dialog,
 	DialogContent,
+	DialogDescription,
 	DialogHeader,
 	DialogTitle,
 	DialogTrigger,
 } from "@/components/ui/dialog";
-import { getGoogleDriveDirectUrl, getGoogleDriveThumbnailUrl } from "@/lib/url";
+import {
+	getGoogleDrivePreviewUrl,
+	getGoogleDriveThumbnailUrl,
+} from "@/lib/url";
 import { ClipWithGame } from "@/types/clips";
 import Image from "next/image";
 import { useState } from "react";
@@ -51,23 +55,18 @@ export function ClipPreview({ clip }: ClipPreviewProps) {
 					</div>
 				</button>
 			</DialogTrigger>
-			<DialogContent className="max-w-4xl p-0 overflow-hidden">
+			<DialogContent className="max-w-6xl p-0 overflow-hidden">
 				<DialogHeader className="p-4 pb-0">
 					<DialogTitle>{clip.title}</DialogTitle>
+					<DialogDescription>{clip.game.name}</DialogDescription>
 				</DialogHeader>
 				<div className="p-4 pt-2">
-					<video
-						src={getGoogleDriveDirectUrl(clip.driveFileId)}
-						controls
-						autoPlay
-						className="w-full rounded-lg"
-						controlsList="nodownload"
-					>
-						Your browser does not support the video tag.
-					</video>
+					<iframe
+						src={getGoogleDrivePreviewUrl(clip.driveFileId)}
+						allowFullScreen={true}
+						className="w-full rounded-lg aspect-video"
+					/>
 					<div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
-						<span>{clip.game.name}</span>
-						<span>•</span>
 						<span>
 							{new Date(clip.createdAt).toLocaleDateString(
 								"de-DE",

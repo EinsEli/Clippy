@@ -9,3 +9,7 @@ export function getGoogleDriveThumbnailUrl(fileId: string): string {
 export function getGoogleDriveViewUrl(fileId: string): string {
 	return `https://drive.google.com/file/d/${fileId}/view`;
 }
+
+export function getGoogleDrivePreviewUrl(fileId: string): string {
+	return `https://drive.google.com/file/d/${fileId}/preview`;
+}
