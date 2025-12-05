@@ -1,5 +1,5 @@
 export function getGoogleDriveDirectUrl(fileId: string): string {
-	return `https://drive.usercontent.google.com/download?id=${fileId}`;
+	return `https://drive.usercontent.google.com/download?id=${fileId}&export=download&authuser=0&confirm=t`;
 }
 
 export function getGoogleDriveThumbnailUrl(fileId: string): string {
