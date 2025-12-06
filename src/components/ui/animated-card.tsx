@@ -5,11 +5,7 @@ import { cubicBezier, motion } from "motion/react";
 
 const MotionCard = motion.create(Card);
 
-export function AnimatedGalleryCard({
-	children,
-}: {
-	children: React.ReactNode;
-}) {
+export function AnimatedCard({ children }: { children: React.ReactNode }) {
 	return (
 		<MotionCard
 			className="h-full w-full bg-background p-0 overflow-clip"

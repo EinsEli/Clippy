@@ -10,13 +10,13 @@ import {
 } from "@/components/ui/empty";
 import Link from "next/link";
 import { LuVideo } from "react-icons/lu";
-import { AnimatedGalleryCard } from "./animated-gallery-card";
+import { AnimatedCard } from "../../ui/animated-card";
 
 export default async function ClipsGallery() {
 	const clips = await getAllClipsForLoggedInUser();
 
 	return (
-		<AnimatedGalleryCard>
+		<AnimatedCard>
 			{clips.length === 0 && (
 				<Empty>
 					<EmptyMedia variant="icon">
@@ -38,6 +38,6 @@ export default async function ClipsGallery() {
 				</Empty>
 			)}
 			{clips.length > 0 && <DataTable columns={columns} data={clips} />}
-		</AnimatedGalleryCard>
+		</AnimatedCard>
 	);
 }

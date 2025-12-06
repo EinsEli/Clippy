@@ -1,3 +1,5 @@
+import UsersPageContent from "@/components/admin/users/users-page";
+
 export default function UsersPage() {
-	return <div>Users</div>;
+	return <UsersPageContent />;
 }
