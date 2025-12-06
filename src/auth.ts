@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { authorizeImpersonation } from "@/lib/impersonation";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import argon2 from "argon2";
 import NextAuth, { CredentialsSignin, NextAuthConfig } from "next-auth";
@@ -28,6 +29,8 @@ const authOptions: NextAuthConfig = {
 			allowDangerousEmailAccountLinking: true,
 		}),
 		Credentials({
+			id: "credentials",
+			name: "Credentials",
 			credentials: {
 				email: {},
 				password: {},
@@ -58,6 +61,17 @@ const authOptions: NextAuthConfig = {
 				return user ?? null;
 			},
 		}),
+		Credentials({
+			id: "impersonate",
+			name: "Impersonate",
+			credentials: {
+				impersonationToken: { type: "text" },
+			},
+			authorize: (credentials) =>
+				authorizeImpersonation(
+					credentials.impersonationToken as string,
+				),
+		}),
 	],
 	session: {
 		strategy: "jwt",
@@ -66,6 +80,9 @@ const authOptions: NextAuthConfig = {
 		jwt({ token, user }) {
 			if (user) {
 				token.id = user.id;
+				if ("impersonatedBy" in user && user.impersonatedBy) {
+					token.impersonatedBy = user.impersonatedBy as string;
+				}
 			}
 			return token;
 		},
@@ -78,6 +95,10 @@ const authOptions: NextAuthConfig = {
 				if (user) {
 					session.user = user;
 				}
+			}
+
+			if (token?.impersonatedBy) {
+				session.impersonatedBy = token.impersonatedBy as string;
 			}
 			return session;
 		},

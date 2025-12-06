@@ -1,14 +1,14 @@
 "use server";
 
-import { auth } from "@/auth";
+import { auth, signIn } from "@/auth";
 import { prisma } from "@/lib/db";
+import { generateImpersonationToken } from "@/lib/impersonation";
 import {
 	InternalServerError,
 	NoSessionError,
 	NotFoundError,
 	PermissionDeniedError,
 } from "@/types/errors";
-import { cookies } from "next/headers";
 
 export async function impersonateUser(userId: string) {
 	const session = await auth();
@@ -19,6 +19,18 @@ export async function impersonateUser(userId: string) {
 
 	if (session.user.role !== "ADMIN") {
 		throw new PermissionDeniedError();
+	}
+
+	// Cannot impersonate yourself
+	if (session.user.id === userId) {
+		throw new PermissionDeniedError("Cannot impersonate yourself");
+	}
+
+	// Cannot impersonate while already impersonating
+	if (session.impersonatedBy) {
+		throw new PermissionDeniedError(
+			"Cannot start a new impersonation while already impersonating",
+		);
 	}
 
 	const targetUser = await prisma.user
@@ -36,37 +48,15 @@ export async function impersonateUser(userId: string) {
 		throw new NotFoundError("User not found");
 	}
 
-	// Store the original admin user ID in a cookie for later restoration
-	const cookieStore = await cookies();
-	cookieStore.set("impersonating_from", session.user.id, {
-		httpOnly: true,
-		secure: process.env.NODE_ENV === "production",
-		sameSite: "lax",
-		maxAge: 60 * 60 * 24, // 24 hours
+	const impersonationToken = await generateImpersonationToken(
+		session.user.id,
+		userId,
+	);
+
+	await signIn("impersonate", {
+		impersonationToken,
+		redirect: false,
 	});
 
 	return { success: true, targetUser };
-}
-
-export async function stopImpersonation() {
-	const cookieStore = await cookies();
-	const originalUserId = cookieStore.get("impersonating_from")?.value;
-
-	if (!originalUserId) {
-		throw new NotFoundError("No impersonation session found");
-	}
-
-	cookieStore.delete("impersonating_from");
-
-	return { success: true, originalUserId };
-}
-
-export async function getImpersonationStatus() {
-	const cookieStore = await cookies();
-	const impersonatingFrom = cookieStore.get("impersonating_from")?.value;
-
-	return {
-		isImpersonating: !!impersonatingFrom,
-		originalUserId: impersonatingFrom,
-	};
 }
