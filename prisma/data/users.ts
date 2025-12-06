@@ -12,5 +12,6 @@ export const userSeedingData: UserSeedingData[] = [
 			process.env.CLIPPY_ADMIN_HASH ||
 			"$argon2id$v=19$m=65536,t=3,p=4$bSzeG9MHupS9Bhg7Nb2jNg$lNSfTZ9wnMfiQ9DjiX+5ko0RZ/GVceK3GHKQ+gMpiKU",
 		image: "https://link.einseli.me/logo",
+		role: "ADMIN",
 	},
 ];
