@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { UserWithClips } from "@/types/users";
 import { useState } from "react";
-import { LuTriangleAlert, LuUserCheck } from "react-icons/lu";
+import { LuTriangleAlert } from "react-icons/lu";
 import { toast } from "sonner";
 import { UserSummary } from "./user-summary";
 
@@ -81,7 +81,6 @@ export function UserImpersonateDialog({
 						onClick={handleImpersonate}
 						disabled={isImpersonating}
 					>
-						<LuUserCheck className="mr-2 h-4 w-4" />
 						Impersonate
 					</Button>
 				</DialogFooter>
