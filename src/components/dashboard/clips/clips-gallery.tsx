@@ -1,4 +1,4 @@
-import { getAllClips } from "@/app/(server)/actions/clips/get-all";
+import { getAllClipsForLoggedInUser } from "@/app/(server)/actions/clips/get-all";
 import { columns } from "@/components/clips/table/columns";
 import { DataTable } from "@/components/clips/table/data-table";
 import Link from "next/link";
@@ -13,7 +13,7 @@ import {
 import { AnimatedGalleryCard } from "./animated-gallery-card";
 
 export default async function ClipsGallery() {
-	const clips = await getAllClips();
+	const clips = await getAllClipsForLoggedInUser();
 
 	return (
 		<AnimatedGalleryCard>

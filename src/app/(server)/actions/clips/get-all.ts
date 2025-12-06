@@ -32,7 +32,7 @@ async function checkClipStatus(driveFileId: string): Promise<ClipStatus> {
 	}
 }
 
-export async function getAllClips(): Promise<ClipWithStatus[]> {
+export async function getAllClipsForLoggedInUser(): Promise<ClipWithStatus[]> {
 	const session = await auth();
 
 	// Block unauthenticated users
