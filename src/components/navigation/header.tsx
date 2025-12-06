@@ -6,10 +6,14 @@ import { usePathname } from "next/navigation";
 import { LuPaperclip } from "react-icons/lu";
 import { Button } from "../ui/button";
 import { ModeToggle } from "../ui/theme-mode-toggle";
-import { navigationEntries } from "./entries";
+import { NavigationEntry } from "./types";
 import UserProfile from "./user-profile";
 
-export default function NavigationHeader() {
+export default function NavigationHeader({
+	entries,
+}: {
+	entries: NavigationEntry[];
+}) {
 	const pathname = usePathname();
 	const isActive = (href: string) => pathname === href;
 
@@ -22,10 +26,15 @@ export default function NavigationHeader() {
 				>
 					<LuPaperclip className="size-6" strokeWidth={2} />
 				</Link>
-				<span className="text-lg font-semibold">Clippy</span>
+				<span className="text-lg font-semibold flex items-center gap-2">
+					Clippy
+					{pathname.startsWith("/admin") && (
+						<span className="text-xs text-destructive">Admin</span>
+					)}
+				</span>
 			</div>
 			<div className="flex items-center gap-2 overflow-x-auto px-4">
-				{navigationEntries.map((entry) => (
+				{entries.map((entry) => (
 					<Link key={entry.href} href={entry.href}>
 						<Button
 							variant="ghost"

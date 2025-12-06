@@ -1,5 +1,9 @@
 import { sendClipToDiscord } from "@/app/(server)/actions/discord/send-to-channel";
 import { uploadResultAtom } from "@/atoms/upload";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { triggerConfetti } from "@/components/ui/confetti";
+import { Separator } from "@/components/ui/separator";
 import { getGoogleDriveDirectUrl } from "@/lib/url";
 import { ClipWithGame } from "@/types/clips";
 import { User } from "@prisma/client";
@@ -18,10 +22,6 @@ import {
 } from "react-icons/lu";
 import { TbLink } from "react-icons/tb";
 import { toast } from "sonner";
-import { Button } from "../ui/button";
-import { Card, CardContent } from "../ui/card";
-import { triggerConfetti } from "../ui/confetti";
-import { Separator } from "../ui/separator";
 
 export function Completed({ clip }: { clip: ClipWithGame }) {
 	const setUploadResult = useSetAtom(uploadResultAtom);

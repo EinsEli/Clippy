@@ -15,6 +15,7 @@ import {
 	FormLabel,
 	FormMessage,
 } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { ClipWithGame } from "@/types/clips";
@@ -26,7 +27,6 @@ import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { LuUpload } from "react-icons/lu";
 import { z } from "zod";
-import { Input } from "../ui/input";
 import { GameSearch } from "./game-search";
 import { HelpInfo } from "./help-info";
 

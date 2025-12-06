@@ -1,4 +1,6 @@
-export const navigationEntries = [
+import { NavigationEntry } from "./types";
+
+export const navigationEntries: NavigationEntry[] = [
 	{
 		label: "Upload",
 		href: "/dashboard/upload",

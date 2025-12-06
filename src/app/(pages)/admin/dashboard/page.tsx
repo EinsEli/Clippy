@@ -1,3 +1,3 @@
-export default function AdminDashboardPage() {
-	return <div>AdminDashboardPage</div>;
+export default function DashboardPage() {
+	return <div>Dashboard</div>;
 }

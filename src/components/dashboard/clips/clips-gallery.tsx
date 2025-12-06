@@ -1,15 +1,15 @@
 import { getAllClipsForLoggedInUser } from "@/app/(server)/actions/clips/get-all";
-import { columns } from "@/components/clips/table/columns";
-import { DataTable } from "@/components/clips/table/data-table";
-import Link from "next/link";
-import { LuVideo } from "react-icons/lu";
+import { columns } from "@/components/dashboard/clips/table/columns";
+import { DataTable } from "@/components/dashboard/clips/table/data-table";
 import {
 	Empty,
 	EmptyDescription,
 	EmptyHeader,
 	EmptyMedia,
 	EmptyTitle,
-} from "../ui/empty";
+} from "@/components/ui/empty";
+import Link from "next/link";
+import { LuVideo } from "react-icons/lu";
 import { AnimatedGalleryCard } from "./animated-gallery-card";
 
 export default async function ClipsGallery() {
