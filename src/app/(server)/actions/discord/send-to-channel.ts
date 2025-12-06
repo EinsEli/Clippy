@@ -1,9 +1,9 @@
 "use server";
 
 import { auth } from "@/auth";
-import { getGoogleDriveDirectUrl } from "@/lib/url";
 import { ClipWithGameAndUser } from "@/types/clips";
 import { InternalServerError, NoSessionError } from "@/types/errors";
+import { getClippyDirectUrl } from "../clips/get-public-url";
 
 const DISCORD_BOT_TOKEN = process.env.DISCORD_BOT_TOKEN;
 const DISCORD_CLIPS_CHANNEL_ID = process.env.DISCORD_CLIPS_CHANNEL_ID;
@@ -133,7 +133,8 @@ export async function sendClipToDiscord(clip: ClipWithGameAndUser) {
 		);
 	}
 
-	const clipUrl = getGoogleDriveDirectUrl(clip.driveFileId);
+	const clipUrl = await getClippyDirectUrl(clip.id);
+
 	const clipDate = new Date(clip.createdAt).toLocaleDateString("de-DE", {
 		day: "2-digit",
 		month: "2-digit",

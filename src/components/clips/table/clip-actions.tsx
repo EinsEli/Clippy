@@ -1,5 +1,6 @@
 "use client";
 
+import { getClippyDirectUrl } from "@/app/(server)/actions/clips/get-public-url";
 import { sendClipToDiscord } from "@/app/(server)/actions/discord/send-to-channel";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,6 +18,7 @@ import {
 	LuEllipsis,
 	LuExternalLink,
 	LuLoader,
+	LuPaperclip,
 	LuSend,
 	LuTrash,
 } from "react-icons/lu";
@@ -48,7 +50,7 @@ export function ClipActions({ clip }: ClipActionsProps) {
 		}
 	};
 
-	const handleCopyLink = async () => {
+	const handleCopyDriveLink = async () => {
 		try {
 			await navigator.clipboard.writeText(
 				getGoogleDriveDirectUrl(clip.driveFileId),
@@ -58,6 +60,25 @@ export function ClipActions({ clip }: ClipActionsProps) {
 			console.error("Failed to copy link:", error);
 			toast.error("Failed to copy link");
 		}
+	};
+
+	const handleCopyClippyLink = async () => {
+		getClippyDirectUrl(clip.id)
+			.then((url) => {
+				navigator.clipboard
+					.writeText(url)
+					.then(() => {
+						toast.success("Link copied to clipboard");
+					})
+					.catch((error) => {
+						console.error("Failed to copy link:", error);
+						toast.error("Failed to copy link");
+					});
+			})
+			.catch((error) => {
+				console.error("Failed to copy link:", error);
+				toast.error("Failed to copy link");
+			});
 	};
 
 	const handleOpenInDrive = () => {
@@ -78,10 +99,15 @@ export function ClipActions({ clip }: ClipActionsProps) {
 					</Button>
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="end" className="w-48">
-					<DropdownMenuItem onClick={handleCopyLink}>
+					<DropdownMenuItem onClick={handleCopyClippyLink}>
+						<LuPaperclip className="mr-2 h-4 w-4" />
+						Copy Clippy link
+					</DropdownMenuItem>
+					<DropdownMenuItem onClick={handleCopyDriveLink}>
 						<LuCopy className="mr-2 h-4 w-4" />
 						Copy direct link
 					</DropdownMenuItem>
+					<DropdownMenuSeparator />
 					<DropdownMenuItem onClick={handleOpenInDrive}>
 						<LuExternalLink className="mr-2 h-4 w-4" />
 						Open in Drive
