@@ -14,11 +14,7 @@ export const adminNavigationEntries: NavigationEntry[] = [
 		href: "/admin/users",
 	},
 	{
-		label: "Session",
-		href: "/admin/session",
-	},
-	{
-		label: "Authorize",
-		href: "/admin/authorize",
+		label: "Authentication",
+		href: "/admin/authentication",
 	},
 ];

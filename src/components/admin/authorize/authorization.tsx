@@ -11,9 +11,9 @@ import {
 import { CheckCircle2, Copy, ExternalLink, XCircle } from "lucide-react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { useState } from "react";
 
-function AuthorizeContent() {
+export default function AuthorizationPageContent() {
 	const searchParams = useSearchParams();
 	const success = searchParams.get("success") === "true";
 	const error = searchParams.get("error");
@@ -36,16 +36,11 @@ function AuthorizeContent() {
 	};
 
 	return (
-		<div className="flex flex-col items-center justify-center gap-6">
-			<div className="border-border rounded-full border-2 px-4 py-2">
-				🔐 <span>Authorization</span>
-			</div>
+		<div className="flex flex-col items-center justify-center gap-6 w-full">
 			<div className="flex flex-col items-center justify-center gap-2 text-center">
-				<h1 className="text-4xl font-bold">Storage Providers</h1>
+				<h1 className="text-4xl font-bold">Google Drive</h1>
 				<p className="text-muted-foreground text-lg">
-					Choose a cloud storage provider to authorize with Clippy.
-					<br />
-					This allows Clippy to upload files to your cloud storage.
+					Generate a refresh token for the Google Drive API.
 				</p>
 			</div>
 
@@ -173,22 +168,5 @@ GOOGLE_REFRESH_TOKEN=${refreshToken}`}
 				</Button>
 			</div>
 		</div>
-	);
-}
-
-export default function AuthorizePage() {
-	return (
-		<Suspense
-			fallback={
-				<div className="flex flex-col items-center justify-center gap-6">
-					<div className="border-border rounded-full border-2 px-4 py-2">
-						🔐 <span>Authorization</span>
-					</div>
-					<p className="text-muted-foreground">Loading...</p>
-				</div>
-			}
-		>
-			<AuthorizeContent />
-		</Suspense>
 	);
 }
