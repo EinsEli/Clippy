@@ -75,7 +75,7 @@ export default function UserProfile() {
 					</div>
 					<Separator className="my-1" />
 					{session?.user?.role === "ADMIN" && !isImpersonating && (
-						<Link href="/admin/dashboard" className="w-full">
+						<Link href="/admin" className="w-full">
 							<Button
 								variant="outline"
 								className="w-full rounded-full"
