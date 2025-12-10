@@ -436,8 +436,12 @@ const PixelBlast: React.FC<PixelBlastProps> = ({
 				alpha: true,
 				powerPreference: "high-performance",
 			});
+			renderer.domElement.style.position = "absolute";
+			renderer.domElement.style.top = "0";
+			renderer.domElement.style.left = "0";
 			renderer.domElement.style.width = "100%";
 			renderer.domElement.style.height = "100%";
+			renderer.domElement.style.display = "block";
 			renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 			container.appendChild(renderer.domElement);
 			if (transparent) renderer.setClearAlpha(0);
@@ -696,7 +700,7 @@ const PixelBlast: React.FC<PixelBlastProps> = ({
 	return (
 		<div
 			ref={containerRef}
-			className={`w-full h-full relative overflow-hidden ${className ?? ""}`}
+			className={`w-full h-full absolute inset-0 overflow-hidden ${className ?? ""}`}
 			style={style}
 			aria-label="PixelBlast interactive background"
 		/>
