@@ -14,7 +14,7 @@ Clippy is a modern web app that helps you upload clips to cloud storage, organiz
 
 ### Features
 
-- Upload and manage clips from a clean dashboard.
+- Upload and manage clips from a modern and responsive dashboard with light and dark mode.
 - Share clips through direct public URLs.
 - Integrate with Discord to bypass Discord's file size limit.
 - User and admin roles for better control and moderation.
@@ -53,6 +53,33 @@ docker-compose up -d
 | `CLIPPY_FOLDER_NAME`       | Name of the Google Drive folder where clips will be stored.                                      |
 | `CLIPPY_ADMIN_EMAIL`       | Email of the admin user.                                                                         |
 | `CLIPPY_ADMIN_HASH`        | Argon2 hash of the admin user's password.                                                        |
+
+---
+
+### 📸 Screenshots
+
+<table>
+  <tr>
+    <td align="center">
+      <img src=".github/docs/sign-in-dark.png" alt="Sign in (Dark)" width="300" style="border-radius:6px"/><br/>
+      <sub>Sign in (Dark)</sub>
+    </td>
+    <td align="center">
+      <img src=".github/docs/sign-in-light.png" alt="Sign in (Light)" width="300" style="border-radius:6px"/><br/>
+      <sub>Sign in (Light)</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src=".github/docs/upload-clip-dark.png" alt="Upload Clip (Dark)" width="300" style="border-radius:6px"/><br/>
+      <sub>Upload Clip (Dark)</sub>
+    </td>
+    <td align="center">
+      <img src=".github/docs/upload-clip-light.png" alt="Upload Clip (Light)" width="300" style="border-radius:6px"/><br/>
+      <sub>Upload Clip (Light)</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
