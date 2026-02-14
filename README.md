@@ -5,7 +5,7 @@
 <h1 align="center">Clippy</h1>
 
 <p align="center">
-  Upload, manage, and share your game clips.
+  Easily upload, manage, and share your game clips.
 </p>
 
 ## 📎 What is Clippy?
