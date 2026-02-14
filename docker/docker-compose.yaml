@@ -2,8 +2,6 @@ services:
   db:
     container_name: clippy-db
     image: postgres:17
-    ports:
-      - 5432:5432
     environment:
       POSTGRES_USER: clippy
       POSTGRES_PASSWORD: clippy
