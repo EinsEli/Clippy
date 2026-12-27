@@ -24,13 +24,19 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 RUN npx prisma generate
-RUN npm run build
+# Placeholders, the real values are read from the environment at runtime
+RUN AUTH_URL=http://localhost:3000 AUTH_SECRET=placeholder-only-used-during-the-build npm run build
 
 # 3. Production image, copy all the files and run next
 FROM base AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
+
+# The Prisma CLI is not part of the standalone output but needed to apply migrations on startup
+# renovate: datasource=npm depName=prisma
+ENV PRISMA_VERSION=6.19.3
+RUN npm install -g prisma@${PRISMA_VERSION}
 
 COPY prisma ./prisma
 
@@ -43,4 +49,4 @@ EXPOSE 3000
 
 ENV PORT=3000
 
-CMD ["sh", "-c", "echo 'Waiting 10 seconds for Database startup...' && sleep 10 && npx prisma migrate deploy --schema=./prisma/schema.prisma && HOSTNAME=0.0.0.0 node server.js"]
+CMD ["sh", "-c", "echo 'Waiting 10 seconds for Database startup...' && sleep 10 && prisma migrate deploy --schema=./prisma/schema.prisma && HOSTNAME=0.0.0.0 node server.js"]
