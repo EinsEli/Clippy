@@ -1,0 +1,36 @@
+{
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"extends": [
+		"config:best-practices",
+		"customManagers:dockerfileVersions",
+		"schedule:weekly",
+		":semanticCommitsDisabled"
+	],
+	"osvVulnerabilityAlerts": true,
+	"vulnerabilityAlerts": {
+		"labels": ["security"]
+	},
+	"packageRules": [
+		{
+			"description": "Update Next.js together with its ESLint config",
+			"groupName": "Next.js",
+			"matchPackageNames": ["next", "eslint-config-next"]
+		},
+		{
+			"description": "The Prisma CLI in the Docker image has to match the client",
+			"groupName": "Prisma",
+			"matchPackageNames": ["prisma", "@prisma/client"]
+		},
+		{
+			"description": "Major PostgreSQL updates require a manual data migration",
+			"matchPackageNames": ["postgres"],
+			"matchUpdateTypes": ["major"],
+			"enabled": false
+		},
+		{
+			"description": "Our own image should always be used in its latest version",
+			"matchPackageNames": ["ghcr.io/einseli/clippy"],
+			"enabled": false
+		}
+	]
+}
