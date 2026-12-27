@@ -6,7 +6,12 @@ const nextConfig: NextConfig = {
 		remotePatterns: [
 			{
 				protocol: "https",
-				hostname: "**",
+				hostname: "**.steamgriddb.com",
+			},
+			{
+				protocol: "https",
+				hostname: "drive.google.com",
+				pathname: "/thumbnail",
 			},
 		],
 	},

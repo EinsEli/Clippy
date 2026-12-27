@@ -1,7 +1,7 @@
 "use server";
 
-import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
+import { getSession } from "@/lib/session";
 import {
 	InternalServerError,
 	InvalidArgumentsError,
@@ -10,7 +10,7 @@ import {
 } from "@/types/errors";
 
 export async function deleteUser(id: string) {
-	const session = await auth();
+	const session = await getSession();
 
 	if (!session) {
 		throw new NoSessionError();

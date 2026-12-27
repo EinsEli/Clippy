@@ -1,7 +1,7 @@
 "use server";
 
-import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
+import { getSession } from "@/lib/session";
 import {
 	InternalServerError,
 	NoSessionError,
@@ -9,7 +9,7 @@ import {
 } from "@/types/errors";
 
 export async function deleteClip(id: string) {
-	const session = await auth();
+	const session = await getSession();
 
 	if (!session) {
 		throw new NoSessionError();

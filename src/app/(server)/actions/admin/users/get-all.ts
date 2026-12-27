@@ -1,7 +1,7 @@
 "use server";
 
-import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
+import { getSession } from "@/lib/session";
 import {
 	InternalServerError,
 	NoSessionError,
@@ -10,7 +10,7 @@ import {
 import { UserWithClips } from "@/types/users";
 
 export async function getAllUsers(): Promise<UserWithClips[]> {
-	const session = await auth();
+	const session = await getSession();
 
 	if (!session) {
 		throw new NoSessionError();
@@ -23,7 +23,6 @@ export async function getAllUsers(): Promise<UserWithClips[]> {
 	const users = await prisma.user
 		.findMany({
 			orderBy: { createdAt: "desc" },
-			omit: { password: true },
 			include: {
 				clips: true,
 				_count: {

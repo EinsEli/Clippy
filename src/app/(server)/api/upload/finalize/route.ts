@@ -1,19 +1,9 @@
-import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
-import { getDriveClient } from "@/lib/google-drive";
+import { escapeDriveQueryValue, getDriveClient } from "@/lib/google-drive";
+import { getSession } from "@/lib/session";
 import { ClipWithGame } from "@/types/clips";
+import { FINALIZE_UPLOAD_SCHEMA } from "@/types/upload";
 import { NextResponse } from "next/server";
-
-export interface FinalizeUploadRequest {
-	fileName: string;
-	gameFolderId: string;
-	title: string;
-	game: {
-		id: number;
-		name: string;
-		thumbnailUrl: string | null;
-	};
-}
 
 /**
  * POST /api/upload/finalize
@@ -22,7 +12,7 @@ export interface FinalizeUploadRequest {
  */
 export async function POST(request: Request) {
 	try {
-		const session = await auth();
+		const session = await getSession();
 
 		if (!session?.user) {
 			return NextResponse.json(
@@ -31,15 +21,16 @@ export async function POST(request: Request) {
 			);
 		}
 
-		const body: FinalizeUploadRequest = await request.json();
-		const { fileName, gameFolderId, title, game } = body;
+		const body = FINALIZE_UPLOAD_SCHEMA.safeParse(await request.json());
 
-		if (!fileName || !gameFolderId || !title || !game) {
+		if (!body.success) {
 			return NextResponse.json(
-				{ error: "Missing required fields" },
+				{ error: "Missing or invalid fields" },
 				{ status: 400 },
 			);
 		}
+
+		const { fileName, gameFolderId, title, game } = body.data;
 
 		// Get authenticated Google client
 		const drive = await getDriveClient();
@@ -47,7 +38,7 @@ export async function POST(request: Request) {
 		// Find the uploaded file by name in the game folder
 		// We search for the most recently created file with this name
 		const searchResponse = await drive.files.list({
-			q: `name='${fileName}' and '${gameFolderId}' in parents and trashed=false`,
+			q: `name='${escapeDriveQueryValue(fileName)}' and '${gameFolderId}' in parents and trashed=false`,
 			fields: "files(id, name, createdTime)",
 			orderBy: "createdTime desc",
 			pageSize: 1,
@@ -63,6 +54,18 @@ export async function POST(request: Request) {
 		}
 
 		const fileId = uploadedFile.id;
+
+		// Prevent users from claiming (and later deleting) files of existing clips
+		const existingClip = await prisma.clip.findFirst({
+			where: { driveFileId: fileId },
+		});
+
+		if (existingClip) {
+			return NextResponse.json(
+				{ error: "This file already belongs to a clip." },
+				{ status: 409 },
+			);
+		}
 
 		// Make the file accessible via link (anyone with the link can view)
 		await drive.permissions.create({

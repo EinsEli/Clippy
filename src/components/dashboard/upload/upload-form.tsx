@@ -20,6 +20,7 @@ import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { ClipWithGame } from "@/types/clips";
 import { GameWithoutClips } from "@/types/games";
+import { ACCEPTED_VIDEO_TYPES, MAX_FILE_SIZE_MB } from "@/types/upload";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAtom, useSetAtom } from "jotai";
 import { Loader2 } from "lucide-react";
@@ -29,9 +30,6 @@ import { LuUpload } from "react-icons/lu";
 import { z } from "zod";
 import { GameSearch } from "./game-search";
 import { HelpInfo } from "./help-info";
-
-const MAX_FILE_SIZE_MB = 512;
-const ACCEPTED_VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/avi"];
 
 const clipUploadFormSchema = z.object({
 	title: z.string().min(1, "Please enter a title."),

@@ -53,6 +53,7 @@ export const columns: ColumnDef<ClipWithStatus>[] = [
 						<div className="relative h-6 w-6 overflow-hidden rounded-full">
 							<Image
 								src={clip.user.image}
+								unoptimized
 								alt={clip.user.name || "User"}
 								fill
 								className="object-cover"

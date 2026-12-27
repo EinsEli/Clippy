@@ -1,6 +1,5 @@
 "use client";
 
-import { impersonateUser } from "@/app/(server)/actions/admin/users/impersonate";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -10,6 +9,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
+import { authClient } from "@/lib/auth-client";
 import { UserWithClips } from "@/types/users";
 import { useState } from "react";
 import { LuTriangleAlert } from "react-icons/lu";
@@ -33,19 +33,21 @@ export function UserImpersonateDialog({
 		if (isImpersonating) return;
 
 		setIsImpersonating(true);
-		try {
-			await impersonateUser(user.id);
-			toast.success(`Now viewing as ${user.name || user.email}`);
-			onOpenChange(false);
-			// Force a full page refresh to update the session
-			window.location.href = "/";
-		} catch (error) {
+		const { error } = await authClient.admin.impersonateUser({
+			userId: user.id,
+		});
+
+		if (error) {
 			console.error("Failed to impersonate user:", error);
-			toast.error(
-				"Failed to impersonate user: " + (error as Error).message,
-			);
+			toast.error("Failed to impersonate user: " + error.message);
 			setIsImpersonating(false);
+			return;
 		}
+
+		toast.success(`Now viewing as ${user.name || user.email}`);
+		onOpenChange(false);
+		// Force a full page refresh to update the session
+		window.location.href = "/";
 	};
 
 	return (
@@ -64,9 +66,9 @@ export function UserImpersonateDialog({
 				<div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-3 flex items-start gap-2">
 					<LuTriangleAlert className="h-4 w-4 text-amber-500 mt-0.5 shrink-0" />
 					<p className="text-sm text-amber-500">
-						To end impersonation, simply log out. You will be
-						redirected to the login page where you can sign in with
-						your admin account.
+						You can end the impersonation at any time to return to
+						your admin account. It ends automatically after one
+						hour.
 					</p>
 				</div>
 				<DialogFooter>

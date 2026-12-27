@@ -1,7 +1,7 @@
 "use server";
 
-import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
+import { getSession } from "@/lib/session";
 import { ClipWithGameAndUser } from "@/types/clips";
 import {
 	InternalServerError,
@@ -10,7 +10,7 @@ import {
 } from "@/types/errors";
 
 export async function getAllClips(): Promise<ClipWithGameAndUser[]> {
-	const session = await auth();
+	const session = await getSession();
 
 	if (!session) {
 		throw new NoSessionError();

@@ -41,7 +41,7 @@ export function ClipActions({ clip }: ClipActionsProps) {
 
 		setIsSendingToDiscord(true);
 		try {
-			await sendClipToDiscord(clip);
+			await sendClipToDiscord(clip.id);
 			toast.success("Clip sent to Discord");
 		} catch (error) {
 			console.error("Failed to send to Discord:", error);

@@ -20,6 +20,7 @@ export const columns: ColumnDef<UserWithClips>[] = [
 						<div className="relative h-8 w-8 overflow-hidden rounded-full">
 							<Image
 								src={user.image}
+								unoptimized
 								alt={user.name || "User"}
 								fill
 								className="object-cover"

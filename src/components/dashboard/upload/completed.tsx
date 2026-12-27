@@ -6,10 +6,8 @@ import { triggerConfetti } from "@/components/ui/confetti";
 import { Separator } from "@/components/ui/separator";
 import { getGoogleDriveDirectUrl } from "@/lib/url";
 import { ClipWithGame } from "@/types/clips";
-import { User } from "@prisma/client";
 import { useSetAtom } from "jotai";
 import { LucideCloudCheck } from "lucide-react";
-import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
@@ -26,7 +24,6 @@ import { toast } from "sonner";
 export function Completed({ clip }: { clip: ClipWithGame }) {
 	const setUploadResult = useSetAtom(uploadResultAtom);
 	const [copied, setCopied] = useState(false);
-	const { data: session } = useSession();
 	const [isSendingToDiscord, setIsSendingToDiscord] = useState(false);
 
 	useEffect(() => {
@@ -45,10 +42,7 @@ export function Completed({ clip }: { clip: ClipWithGame }) {
 		if (isSendingToDiscord) return;
 
 		setIsSendingToDiscord(true);
-		await sendClipToDiscord({
-			...clip,
-			user: session?.user as Omit<User, "password">,
-		})
+		await sendClipToDiscord(clip.id)
 			.then(() => {
 				toast.success("Clip sent to Discord");
 			})

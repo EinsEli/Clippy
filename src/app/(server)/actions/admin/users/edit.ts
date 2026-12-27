@@ -1,22 +1,19 @@
 "use server";
 
-import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
+import { getSession } from "@/lib/session";
 import {
 	InternalServerError,
 	NoSessionError,
 	PermissionDeniedError,
 } from "@/types/errors";
-import { Role } from "@prisma/client";
+import { EDIT_USER_SCHEMA } from "@/types/zod";
+import { z } from "zod";
 
-export type EditUserData = {
-	name?: string | null;
-	email?: string;
-	role?: Role;
-};
+export type EditUserData = z.infer<typeof EDIT_USER_SCHEMA>;
 
 export async function editUser(id: string, data: EditUserData) {
-	const session = await auth();
+	const session = await getSession();
 
 	if (!session) {
 		throw new NoSessionError();
@@ -29,8 +26,7 @@ export async function editUser(id: string, data: EditUserData) {
 	const user = await prisma.user
 		.update({
 			where: { id },
-			data,
-			omit: { password: true },
+			data: EDIT_USER_SCHEMA.parse(data),
 		})
 		.catch((error) => {
 			throw new InternalServerError(

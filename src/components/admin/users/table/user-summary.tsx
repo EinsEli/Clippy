@@ -16,6 +16,7 @@ export function UserSummary({ user }: UserSummaryProps) {
 				<div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full">
 					<Image
 						src={user.image}
+						unoptimized
 						alt={user.name || "User"}
 						fill
 						className="object-cover"

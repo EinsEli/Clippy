@@ -1,6 +1,7 @@
-import { providers as activeProviders, auth } from "@/auth";
 import ProvidersHydrator from "@/components/auth/sso/providers-hydrator";
 import PixelBlast from "@/components/ui/background";
+import { providers } from "@/lib/auth";
+import { getSession } from "@/lib/session";
 import { redirect } from "next/navigation";
 
 export default async function Layout({
@@ -8,7 +9,7 @@ export default async function Layout({
 }: {
 	children: React.ReactNode;
 }) {
-	const session = await auth();
+	const session = await getSession();
 
 	if (session) {
 		return redirect("/");
@@ -16,7 +17,7 @@ export default async function Layout({
 
 	return (
 		<main className="flex h-dvh w-full overflow-hidden bg-primary-foreground">
-			<ProvidersHydrator providers={activeProviders}>
+			<ProvidersHydrator providers={providers}>
 				<div className="md:w-fit w-full h-full p-2.5 md:p-8 transition-all z-50">
 					<div className="flex h-full w-full flex-col items-center bg-primary-foreground justify-center md:rounded-none rounded-2xl transition-all backdrop-blur-sm md:min-w-[512px] 2xl:min-w-[640px] overflow-y-auto">
 						{children}
