@@ -1,8 +1,12 @@
 "use server";
 
-import { auth } from "@/auth";
-import { ClipWithGameAndUser } from "@/types/clips";
-import { InternalServerError, NoSessionError } from "@/types/errors";
+import { prisma } from "@/lib/db";
+import { getSession } from "@/lib/session";
+import {
+	InternalServerError,
+	NoSessionError,
+	NotFoundError,
+} from "@/types/errors";
 import { getClippyDirectUrl } from "../clips/get-public-url";
 
 const DISCORD_BOT_TOKEN = process.env.DISCORD_BOT_TOKEN;
@@ -116,8 +120,8 @@ async function findExistingThread(
 	return null;
 }
 
-export async function sendClipToDiscord(clip: ClipWithGameAndUser) {
-	const session = await auth();
+export async function sendClipToDiscord(clipId: string) {
+	const session = await getSession();
 
 	if (!session) {
 		throw new NoSessionError();
@@ -131,6 +135,27 @@ export async function sendClipToDiscord(clip: ClipWithGameAndUser) {
 		throw new InternalServerError(
 			"DISCORD_CLIPS_CHANNEL_ID is not configured",
 		);
+	}
+
+	// Never trust clip data from the client, users can only send their own clips
+	const clip = await prisma.clip
+		.findUnique({
+			where: {
+				id: clipId,
+				...(session.user.role !== "ADMIN" && {
+					userId: session.user.id,
+				}),
+			},
+			include: { game: true, user: true },
+		})
+		.catch((error) => {
+			throw new InternalServerError(
+				"Error finding clip: " + (error as Error).message,
+			);
+		});
+
+	if (!clip) {
+		throw new NotFoundError();
 	}
 
 	const clipUrl = await getClippyDirectUrl(clip.id);

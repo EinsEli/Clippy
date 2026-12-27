@@ -1,16 +1,22 @@
 import { type User } from "@prisma/client";
 
-type UserSeedingData = Omit<User, "createdAt" | "updatedAt">;
+type UserSeedingData = Pick<
+	User,
+	"id" | "name" | "email" | "emailVerified" | "image" | "role"
+> & {
+	/** Argon2 hash, users without a hash cannot sign in with a password */
+	passwordHash?: string;
+};
 
 export const userSeedingData: UserSeedingData[] = [
 	{
 		id: "1",
 		name: process.env.CLIPPY_ADMIN_NAME || "Admin",
-		email: process.env.CLIPPY_ADMIN_EMAIL || "example@clippy.einseli.me",
-		emailVerified: new Date(),
-		password:
-			process.env.CLIPPY_ADMIN_HASH ||
-			"$argon2id$v=19$m=65536,t=3,p=4$bSzeG9MHupS9Bhg7Nb2jNg$lNSfTZ9wnMfiQ9DjiX+5ko0RZ/GVceK3GHKQ+gMpiKU",
+		email: (
+			process.env.CLIPPY_ADMIN_EMAIL || "example@clippy.einseli.me"
+		).toLowerCase(),
+		emailVerified: true,
+		passwordHash: process.env.CLIPPY_ADMIN_HASH,
 		image: process.env.CLIPPY_ADMIN_IMAGE || "https://link.einseli.me/logo",
 		role: "ADMIN",
 	},

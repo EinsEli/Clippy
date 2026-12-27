@@ -1,7 +1,6 @@
-import { Clip } from "@prisma/client";
-import { UserWithoutPassword } from "./next-auth";
+import { Clip, User } from "@prisma/client";
 
-export type UserWithClips = UserWithoutPassword & {
+export type UserWithClips = User & {
 	clips: Clip[];
 	_count: {
 		clips: number;

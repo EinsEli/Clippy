@@ -1,5 +1,7 @@
 "use server";
 
+import { getSession } from "@/lib/session";
+import { NoSessionError } from "@/types/errors";
 import { GameWithoutClips } from "@/types/games";
 import SGDB from "steamgriddb";
 
@@ -9,6 +11,13 @@ const sgdb = new SGDB({
 });
 
 export async function searchGames(query: string): Promise<GameWithoutClips[]> {
+	const session = await getSession();
+
+	// Block unauthenticated users
+	if (!session) {
+		throw new NoSessionError();
+	}
+
 	// If no query, return empty array
 	if (!query.trim()) {
 		return [];

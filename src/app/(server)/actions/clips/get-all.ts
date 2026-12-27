@@ -1,7 +1,7 @@
 "use server";
 
-import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
+import { getSession } from "@/lib/session";
 import { getGoogleDriveThumbnailUrl } from "@/lib/url";
 import { ClipStatus, ClipWithGameAndUser, ClipWithStatus } from "@/types/clips";
 import { InternalServerError, NoSessionError } from "@/types/errors";
@@ -33,7 +33,7 @@ async function checkClipStatus(driveFileId: string): Promise<ClipStatus> {
 }
 
 export async function getAllClipsForLoggedInUser(): Promise<ClipWithStatus[]> {
-	const session = await auth();
+	const session = await getSession();
 
 	// Block unauthenticated users
 	if (!session) {

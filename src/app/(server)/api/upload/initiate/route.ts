@@ -1,17 +1,11 @@
-import { auth } from "@/auth";
 import {
 	findOrCreateFolder,
 	getDriveClient,
 	getSystemDriveClient,
 } from "@/lib/google-drive";
+import { getSession } from "@/lib/session";
+import { INITIATE_UPLOAD_SCHEMA } from "@/types/upload";
 import { NextResponse } from "next/server";
-
-export interface InitiateUploadRequest {
-	fileName: string;
-	fileSize: number;
-	mimeType: string;
-	gameName: string;
-}
 
 export interface InitiateUploadResponse {
 	uploadUrl: string;
@@ -25,7 +19,7 @@ export interface InitiateUploadResponse {
  */
 export async function POST(request: Request) {
 	try {
-		const session = await auth();
+		const session = await getSession();
 
 		if (!session?.user) {
 			return NextResponse.json(
@@ -34,15 +28,16 @@ export async function POST(request: Request) {
 			);
 		}
 
-		const body: InitiateUploadRequest = await request.json();
-		const { fileName, fileSize, mimeType, gameName } = body;
+		const body = INITIATE_UPLOAD_SCHEMA.safeParse(await request.json());
 
-		if (!fileName || !fileSize || !mimeType || !gameName) {
+		if (!body.success) {
 			return NextResponse.json(
-				{ error: "Missing required fields" },
+				{ error: "Missing or invalid fields" },
 				{ status: 400 },
 			);
 		}
+
+		const { fileName, fileSize, mimeType, gameName } = body.data;
 
 		// Get authenticated Google clients
 		const oauth2Client = await getSystemDriveClient();

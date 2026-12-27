@@ -13,10 +13,11 @@ import {
 import { Input } from "@/components/ui/input";
 import Logo from "@/components/ui/logo";
 import { Separator } from "@/components/ui/separator";
+import { authClient } from "@/lib/auth-client";
+import { getSafeRedirectPath } from "@/lib/url";
 import { EMAIL_SCHEMA, PASSWORD_SCHEMA } from "@/types/zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { signIn } from "next-auth/react";
-import { redirect, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { TbLoader } from "react-icons/tb";
@@ -39,35 +40,28 @@ export default function AuthSignInCard() {
 		},
 	});
 
-	const redirectUrl = useSearchParams().get("rd") || "/";
+	const router = useRouter();
+	const redirectPath = getSafeRedirectPath(useSearchParams().get("rd"));
 
 	async function onSubmit(data: z.infer<typeof signInSchema>) {
-		const { setError } = form;
 		setIsLoading(true);
 
-		const signInResult = await signIn("credentials", {
+		const { error } = await authClient.signIn.email({
 			email: data.email,
 			password: data.password,
-			redirect: false,
 		});
 
-		if (signInResult?.error) {
-			if (signInResult.code === "InvalidCredentialsError") {
-				setError("password", {
-					type: "manual",
-					message: "Invalid password.",
-				});
-			}
-			if (signInResult.code === "UserNotFoundError") {
-				setError("email", {
-					type: "manual",
-					message: "User with the specified email does not exist.",
-				});
-			}
-		} else {
-			return redirect(redirectUrl);
+		if (error) {
+			form.setError("password", {
+				type: "manual",
+				message: error.message || "Failed to sign in.",
+			});
+			setIsLoading(false);
+			return;
 		}
-		setIsLoading(false);
+
+		router.replace(redirectPath);
+		router.refresh();
 	}
 
 	return (

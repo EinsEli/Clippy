@@ -5,7 +5,7 @@ const BASE_URL = process.env.AUTH_URL || "http://localhost:3000";
  * Creates a Google OAuth2 client instance.
  * @param redirectUri - Optional redirect URI for OAuth flow
  */
-export function createOAuth2Client(redirectUri?: string): Auth.OAuth2Client {
+function createOAuth2Client(redirectUri?: string): Auth.OAuth2Client {
 	return new google.auth.OAuth2(
 		process.env.GOOGLE_CLIENT_ID,
 		process.env.GOOGLE_CLIENT_SECRET,
@@ -61,7 +61,10 @@ export async function getDriveClient(): Promise<drive_v3.Drive> {
 /**
  * Generates the Google OAuth authorization URL for Drive access.
  */
-export function generateDriveAuthUrl(oauth2Client: Auth.OAuth2Client): string {
+export function generateDriveAuthUrl(
+	oauth2Client: Auth.OAuth2Client,
+	state: string,
+): string {
 	const scopes = [
 		"https://www.googleapis.com/auth/drive.file",
 		"email", // To show which account is connected
@@ -70,6 +73,7 @@ export function generateDriveAuthUrl(oauth2Client: Auth.OAuth2Client): string {
 	return oauth2Client.generateAuthUrl({
 		access_type: "offline", // Essential for getting a refresh token
 		scope: scopes,
+		state,
 		prompt: "consent", // Force consent screen to ensure refresh token is returned
 	});
 }
@@ -101,6 +105,13 @@ export async function exchangeCodeForTokens(
 }
 
 /**
+ * Escapes a value for use inside a quoted string of a Google Drive search query.
+ */
+export function escapeDriveQueryValue(value: string): string {
+	return value.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+}
+
+/**
  * Finds an existing folder by name or creates a new one.
  */
 export async function findOrCreateFolder(
@@ -108,7 +119,7 @@ export async function findOrCreateFolder(
 	folderName: string,
 	parentId?: string,
 ): Promise<string> {
-	let query = `name='${folderName}' and mimeType='application/vnd.google-apps.folder' and trashed=false`;
+	let query = `name='${escapeDriveQueryValue(folderName)}' and mimeType='application/vnd.google-apps.folder' and trashed=false`;
 
 	if (parentId) {
 		query += ` and '${parentId}' in parents`;

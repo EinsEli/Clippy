@@ -1,7 +1,7 @@
-import { auth } from "@/auth";
 import { navigationEntries } from "@/components/navigation/entries";
 import NavigationHeader from "@/components/navigation/header";
 import { ImpersonationBanner } from "@/components/navigation/impersonation-banner";
+import { getSession } from "@/lib/session";
 import { redirect } from "next/navigation";
 
 export default async function Layout({
@@ -9,13 +9,13 @@ export default async function Layout({
 }: {
 	children: React.ReactNode;
 }) {
-	const session = await auth();
+	const session = await getSession();
 
 	if (!session) {
 		return redirect("/");
 	}
 
-	const isImpersonating = !!session.impersonatedBy;
+	const isImpersonating = !!session.session.impersonatedBy;
 
 	return (
 		<div className="bg-grid h-max min-h-screen">

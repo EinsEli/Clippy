@@ -40,6 +40,7 @@ export function UserActions({ user }: UserActionsProps) {
 					</DropdownMenuItem>
 					<DropdownMenuItem
 						onClick={() => setShowImpersonateDialog(true)}
+						disabled={user.role === "ADMIN"}
 					>
 						<LuUserCheck className="mr-2 h-4 w-4" />
 						Impersonate

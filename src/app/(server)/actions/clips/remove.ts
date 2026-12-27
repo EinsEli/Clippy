@@ -1,8 +1,8 @@
 "use server";
 
-import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import { deleteFile, getDriveClient } from "@/lib/google-drive";
+import { getSession } from "@/lib/session";
 import {
 	InternalServerError,
 	NoSessionError,
@@ -10,7 +10,7 @@ import {
 } from "@/types/errors";
 
 export async function removeClip(id: string) {
-	const session = await auth();
+	const session = await getSession();
 
 	// Block unauthenticated users
 	if (!session) {

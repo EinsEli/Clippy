@@ -1,4 +1,4 @@
-import { signOut, useSession } from "next-auth/react";
+import { authClient, endSession } from "@/lib/auth-client";
 import Link from "next/link";
 import { FaMask } from "react-icons/fa";
 import { LuLogOut, LuUserCog } from "react-icons/lu";
@@ -10,9 +10,9 @@ import { Separator } from "../ui/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 
 export default function UserProfile() {
-	const { data: session } = useSession();
+	const { data: session } = authClient.useSession();
 
-	const isImpersonating = !!session?.impersonatedBy;
+	const isImpersonating = !!session?.session.impersonatedBy;
 
 	return (
 		<Popover>
@@ -87,7 +87,7 @@ export default function UserProfile() {
 					)}
 					<Button
 						className={`w-full rounded-full ${isImpersonating ? "bg-amber-500 hover:bg-amber-600 text-amber-950" : ""}`}
-						onClick={() => signOut()}
+						onClick={() => endSession(isImpersonating)}
 					>
 						<LuLogOut className="mr-2 size-4" />
 						{isImpersonating ? "End Impersonation" : "Sign out"}

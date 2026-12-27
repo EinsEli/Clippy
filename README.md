@@ -41,7 +41,7 @@ docker-compose up -d
 | -------------------------- | ------------------------------------------------------------------------------------------------ |
 | `DATABASE_URL`             | Connection URL for the database.                                                                 |
 | `AUTH_URL`                 | Base URL for the application and authentication.                                                 |
-| `AUTH_SECRET`              | Secret key for encrypting authentication tokens.                                                 |
+| `AUTH_SECRET`              | Secret key for authentication (generate one with `openssl rand -base64 32`).                     |
 | `GOOGLE_CLIENT_ID`         | Client ID for the Google OAuth2.0 client.                                                        |
 | `GOOGLE_CLIENT_SECRET`     | Client secret for the Google OAuth2.0 client.                                                    |
 | `GOOGLE_REFRESH_TOKEN`     | The refresh token for the Google OAuth2.0 client (can be obtained in the Clippy admin settings). |
@@ -89,7 +89,7 @@ Below are some of the technologies used in Clippy.
 
 - **Frontend:** Next.js
 - **Database & ORM:** Prisma
-- **Authentication:** Auth.js
+- **Authentication:** Better Auth
 - **UI:** shadcn/ui + Tailwind CSS v4.0
 - **Animation:** Motion
 - **State Management:** Jotai

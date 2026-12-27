@@ -13,12 +13,16 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-export default function AuthorizationPageContent() {
+export default function AuthorizationPageContent({
+	email,
+	refreshToken,
+}: {
+	email?: string;
+	refreshToken?: string;
+}) {
 	const searchParams = useSearchParams();
 	const success = searchParams.get("success") === "true";
 	const error = searchParams.get("error");
-	const email = searchParams.get("email");
-	const refreshToken = searchParams.get("refresh_token");
 	const [copied, setCopied] = useState(false);
 
 	const handleCopy = async () => {

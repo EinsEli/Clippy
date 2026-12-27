@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { ClipWithGameAndUser } from "@/types/clips";
+import { EDIT_CLIP_SCHEMA } from "@/types/zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -28,11 +29,7 @@ import { LuLoader } from "react-icons/lu";
 import { toast } from "sonner";
 import { z } from "zod";
 
-const editClipSchema = z.object({
-	title: z.string().min(1, "Title is required").max(100, "Title is too long"),
-});
-
-type EditClipFormData = z.infer<typeof editClipSchema>;
+type EditClipFormData = z.infer<typeof EDIT_CLIP_SCHEMA>;
 
 interface ClipEditDialogProps {
 	clip: ClipWithGameAndUser;
@@ -49,7 +46,7 @@ export function ClipEditDialog({
 	const [isSubmitting, setIsSubmitting] = useState(false);
 
 	const form = useForm<EditClipFormData>({
-		resolver: zodResolver(editClipSchema),
+		resolver: zodResolver(EDIT_CLIP_SCHEMA),
 		defaultValues: {
 			title: clip.title,
 		},
