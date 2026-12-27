@@ -26,13 +26,6 @@ export class PermissionDeniedError extends Error {
 	}
 }
 
-export class AlreadyExistsError extends Error {
-	constructor(message: string = "Already exists") {
-		super(message);
-		this.name = "AlreadyExistsError";
-	}
-}
-
 export class InvalidArgumentsError extends Error {
 	constructor(message: string = "Invalid arguments") {
 		super(message);

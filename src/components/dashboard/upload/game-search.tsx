@@ -36,7 +36,7 @@ export function GameSearch({
 	const [search, setSearch] = useState("");
 	const [searchResults, setSearchResults] = useState<GameWithoutClips[]>([]);
 	const [isLoading, setIsLoading] = useState(false);
-	const [isLoadingRecent, setIsLoadingRecent] = useState(false);
+	const [isLoadingRecent, setIsLoadingRecent] = useState(true);
 	const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const hasValue = value?.id !== undefined;
 	const [recentGames, setRecentGames] = useState<GameWithoutClips[]>([]);
@@ -62,7 +62,6 @@ export function GameSearch({
 		: recentGames;
 
 	useEffect(() => {
-		setIsLoadingRecent(true);
 		getRecentGames()
 			.then((games) => {
 				setRecentGames(games);
@@ -78,7 +77,6 @@ export function GameSearch({
 	// Debounced search
 	useEffect(() => {
 		if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
-		setIsLoading(true);
 
 		debounceTimerRef.current = setTimeout(async () => {
 			try {
@@ -97,6 +95,11 @@ export function GameSearch({
 				clearTimeout(debounceTimerRef.current);
 		};
 	}, [search]);
+
+	const handleSearchChange = (value: string) => {
+		setSearch(value);
+		setIsLoading(true);
+	};
 
 	const handleSelect = (game: GameWithoutClips) => {
 		console.log("Selecting game:", game);
@@ -143,7 +146,7 @@ export function GameSearch({
 					<CommandInput
 						placeholder={placeholder}
 						value={search}
-						onValueChange={setSearch}
+						onValueChange={handleSearchChange}
 						className="h-10"
 					/>
 					<CommandList>
