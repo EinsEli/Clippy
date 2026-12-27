@@ -1,7 +1,9 @@
+name: clippy
 services:
   db:
-    container_name: clippy-db
     image: postgres:17
+    ports:
+      - 5432:5432
     environment:
       POSTGRES_USER: clippy
       POSTGRES_PASSWORD: clippy
@@ -14,32 +16,6 @@ services:
     volumes:
       - clippy_data:/var/lib/postgresql/data
     restart: unless-stopped
-  
-  clippy:
-    container_name: clippy
-    image: ghcr.io/einseli/clippy:latest
-    build:
-      context: ../
-      dockerfile: Dockerfile
-    ports:
-      - 3000:3000
-    environment:
-      - DATABASE_URL=postgresql://clippy:clippy@db:5432/clippy
-      - AUTH_URL=http://localhost:3000
-      - AUTH_SECRET=
-      - GOOGLE_CLIENT_ID=
-      - GOOGLE_CLIENT_SECRET=
-      - GOOGLE_REFRESH_TOKEN=
-      - DISCORD_CLIENT_ID=
-      - DISCORD_CLIENT_SECRET=
-      - DISCORD_BOT_TOKEN=
-      - DISCORD_CLIPS_CHANNEL_ID=
-      - STEAMGRIDDB_API_KEY=
-      - CLIPPY_FOLDER_NAME=Clippy
-      - CLIPPY_ADMIN_EMAIL=
-      - CLIPPY_ADMIN_HASH=
-    depends_on:
-      - db
 
 volumes:
   clippy_data:
