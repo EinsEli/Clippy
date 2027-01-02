@@ -1,95 +1,56 @@
-<p align="center">
-  <img src=".github/docs/clippy.svg" alt="Clippy logo" width="90" />
-</p>
+<div align="center">
+	<img height="100" src=".github/docs/clippy.svg" alt="Clippy logo" />
+	<h1>Clippy</h1>
+	<img src=".github/docs/divider.png" alt="" />
+</div>
 
-<h1 align="center">Clippy</h1>
+Upload, manage and share your game clips. Clippy stores them in Google Drive and posts them to Discord, without Discord's file size limit.
 
-<p align="center">
-  Easily upload, manage, and share your game clips.
-</p>
+![Upload page of Clippy](.github/docs/upload-clip-dark.png)
 
-## 📎 What is Clippy?
+## ✨ Features
 
-Clippy is a modern web app that helps you upload clips to cloud storage, organize them through a dashboard, and share them easily to Discord.
+- **Library:** Manage your clips in a dashboard and assign them to games.
+- **Sharing:** Give each clip a public link or send it to a Discord channel.
+- **Roles:** Admins manage users and all clips.
 
-### Features
+## 🛠️ Tech Stack
 
-- Upload and manage clips from a modern and responsive dashboard with light and dark mode.
-- Share clips through direct public URLs.
-- Integrate with Discord to bypass Discord's file size limit.
-- User and admin roles for better control and moderation.
+- **Framework:** [Next.js](https://nextjs.org)
+- **UI:** [shadcn/ui](https://ui.shadcn.com)
+- **Database:** [PostgreSQL](https://www.postgresql.org) with [Prisma](https://www.prisma.io)
+- **Login:** [Better Auth](https://www.better-auth.com)
+- **Storage:** [Google Drive API](https://developers.google.com/workspace/drive)
 
----
+## 🚀 Getting Started
 
-## 📦 Installation and Deployment
+Requires Node.js 22 or newer, Docker and a Google OAuth client with the redirect URI `http://localhost:3000/api/auth/google`.
 
-### Docker
+1. Copy `.env.example` to `.env` and fill in the values. Leave `GOOGLE_REFRESH_TOKEN` empty for now.
+2. Install, and create the value for `CLIPPY_ADMIN_HASH` from your password:
 
-Clippy can be easily deployed with Docker.
+   ```bash
+   npm install
+   node -e "require('argon2').hash('<password>').then(console.log)"
+   ```
 
-1. Clone this repository, or download the [`docker-compose.yaml`](./docker/docker-compose.yaml) file.
-2. Fill out and change the environment variables.
-3. Run:
+3. Start the database, migrate, create the admin and start the app:
 
-```bash
-docker-compose up -d
-```
+   ```bash
+   docker compose -f docker/docker-compose.yaml up -d --wait
+   npm run prisma:migrate
+   npm run prisma:seed
+   npm run dev
+   ```
 
-#### Environment Variables
+4. Sign in at [http://localhost:3000](http://localhost:3000), connect Google Drive in the admin settings under **Authentication** and copy the token to `GOOGLE_REFRESH_TOKEN`. Then restart the app.
 
-| Variable                   | Description                                                                                      |
-| -------------------------- | ------------------------------------------------------------------------------------------------ |
-| `DATABASE_URL`             | Connection URL for the database.                                                                 |
-| `AUTH_URL`                 | Base URL for the application and authentication.                                                 |
-| `AUTH_SECRET`              | Secret key for authentication (generate one with `openssl rand -base64 32`).                     |
-| `GOOGLE_CLIENT_ID`         | Client ID for the Google OAuth2.0 client.                                                        |
-| `GOOGLE_CLIENT_SECRET`     | Client secret for the Google OAuth2.0 client.                                                    |
-| `GOOGLE_REFRESH_TOKEN`     | The refresh token for the Google OAuth2.0 client (can be obtained in the Clippy admin settings). |
-| `DISCORD_CLIENT_ID`        | Client ID for the Discord OAuth2.0 client.                                                       |
-| `DISCORD_CLIENT_SECRET`    | Client secret for the Discord OAuth2.0 client.                                                   |
-| `DISCORD_BOT_TOKEN`        | Bot token for the Discord bot.                                                                   |
-| `DISCORD_CLIPS_CHANNEL_ID` | ID of the channel where clips will be posted.                                                    |
-| `STEAMGRIDDB_API_KEY`      | API key for the [SteamGridDB API](https://www.steamgriddb.com/api).                              |
-| `CLIPPY_FOLDER_NAME`       | Name of the Google Drive folder where clips will be stored.                                      |
-| `CLIPPY_ADMIN_EMAIL`       | Email of the admin user.                                                                         |
-| `CLIPPY_ADMIN_HASH`        | Argon2 hash of the admin user's password.                                                        |
+Accounts can't be registered. Users sign in with Discord, for which `/api/auth/callback/discord` has to be set as a redirect URI. **Uploaded clips can be viewed by anyone who has the link.**
 
----
+## 📦 Deployment
 
-### 📸 Screenshots
+The image `ghcr.io/einseli/clippy:latest` contains only the app on port 3000 and needs a PostgreSQL database. It applies migrations on start, but doesn't create the admin. Run `npm run prisma:seed` once with the `DATABASE_URL` of the deployment.
 
-<table>
-  <tr>
-    <td align="center">
-      <img src=".github/docs/sign-in-dark.png" alt="Sign in (Dark)" width="300" style="border-radius:6px"/><br/>
-      <sub>Sign in (Dark)</sub>
-    </td>
-    <td align="center">
-      <img src=".github/docs/sign-in-light.png" alt="Sign in (Light)" width="300" style="border-radius:6px"/><br/>
-      <sub>Sign in (Light)</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center">
-      <img src=".github/docs/upload-clip-dark.png" alt="Upload Clip (Dark)" width="300" style="border-radius:6px"/><br/>
-      <sub>Upload Clip (Dark)</sub>
-    </td>
-    <td align="center">
-      <img src=".github/docs/upload-clip-light.png" alt="Upload Clip (Light)" width="300" style="border-radius:6px"/><br/>
-      <sub>Upload Clip (Light)</sub>
-    </td>
-  </tr>
-</table>
+Set `AUTH_URL` to the public address and add the matching redirect URIs at Google and Discord.
 
----
-
-## 🔧 Technologies
-
-Below are some of the technologies used in Clippy.
-
-- **Frontend:** Next.js
-- **Database & ORM:** Prisma
-- **Authentication:** Better Auth
-- **UI:** shadcn/ui + Tailwind CSS v4.0
-- **Animation:** Motion
-- **State Management:** Jotai
+On Vercel, the script `vercel-build` applies migrations and creates the admin.
